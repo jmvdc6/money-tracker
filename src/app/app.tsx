@@ -1,0 +1,113 @@
+import { useEffect, useRef, useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { House, Settings2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Home } from '@/features/home/home'
+import { Appearance } from '@/features/settings/appearance'
+import { cn } from '@/lib/utils'
+
+const items = [
+  { to: '/home', icon: House, label: 'Home' },
+  { to: '/settings', icon: Settings2, label: 'Settings' },
+]
+
+function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const control = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
+  return (
+    <nav aria-label="Main" className="navigation">
+      <Link
+        className="nav-brand mb-10 hidden w-full items-center justify-center gap-2.5 font-semibold tracking-tight md:flex lg:justify-start lg:px-5"
+        to="/home"
+        aria-label="Money Tracker home"
+      >
+        <img src="/mark.svg" alt="" width="36" height="36" />
+        <span className="nav-label hidden text-lg lg:inline">Money Tracker</span>
+      </Link>
+      <div className="flex w-full justify-around gap-2 px-3 md:flex-col md:justify-start md:px-2 lg:px-3">
+        {items.map(({ to, icon: ItemIcon, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            aria-label={label}
+            title={label}
+            className={({ isActive }) =>
+              cn(
+                'nav-item flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-control py-2 text-xs font-medium transition-colors md:flex-none md:py-3 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base',
+                isActive
+                  ? 'bg-muted font-semibold text-primary'
+                  : 'text-muted-foreground hover:bg-background hover:text-foreground',
+              )
+            }
+          >
+            <ItemIcon size={21} aria-hidden />
+            <span className="nav-label">{label}</span>
+          </NavLink>
+        ))}
+      </div>
+      <Button
+        variant="ghost"
+        className="nav-item mt-auto hidden w-[calc(100%-1.5rem)] justify-start gap-3 px-4 lg:flex"
+        onClick={onToggle}
+        aria-label={control}
+        title={control}
+        aria-expanded={!collapsed}
+      >
+        <Icon aria-hidden />
+        <span className="nav-label">{control}</span>
+      </Button>
+    </nav>
+  )
+}
+
+export function App() {
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { mutations: { retry: false } } }),
+  )
+  const [collapsed, setCollapsed] = useState(false)
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const title = main.current?.querySelector('h1')?.textContent
+    document.title = title ? title + ' · Money Tracker' : 'Money Tracker'
+    main.current?.focus()
+  }, [pathname])
+  return (
+    <QueryClientProvider client={client}>
+      <a
+        href="#main"
+        className="fixed top-3 left-3 z-40 -translate-y-32 rounded-control bg-card p-3 focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <div className="layout" data-collapsed={collapsed}>
+        <Navigation collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
+        <main
+          id="main"
+          ref={main}
+          tabIndex={-1}
+          className="@container mx-auto w-full max-w-[1280px] px-4 py-6 focus:outline-none md:px-6 md:py-9 lg:px-8 xl:px-14 xl:py-12"
+        >
+          <Routes>
+            <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="/home" element={<Home />} />
+            <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
+            <Route path="/settings/appearance" element={<Appearance />} />
+            <Route
+              path="*"
+              element={
+                <>
+                  <h1 className="mb-6 text-2xl font-semibold">Page unavailable</h1>
+                  <Button asChild>
+                    <Link to="/home">Return home</Link>
+                  </Button>
+                </>
+              }
+            />
+          </Routes>
+        </main>
+      </div>
+    </QueryClientProvider>
+  )
+}

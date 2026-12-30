@@ -1,0 +1,57 @@
+name: Quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          run_install: false
+      - run: node scripts/check-runtime.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: git diff --exit-code -- pnpm-lock.yaml package.json
+      - run: pnpm audit --audit-level high
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm test:integration
+      - run: pnpm build
+      - name: Chromium and visual checks on pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          pnpm test:e2e --project=chromium
+      - name: All browsers on main and manual runs
+        if: github.event_name != 'pull_request'
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+          pnpm test:e2e
+      - name: Retain synthetic browser failures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 3

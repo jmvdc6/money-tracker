@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1504" height="1652" viewBox="0 0 1504 1652" role="img" aria-labelledby="title desc">
+<title id="title">Desktop · Overview and keyboard entry</title><desc id="desc">A collapsible sidebar sits beside monthly activity, account balances and category spending. Below, a desktop modal shows the same draft as the phone sheet.</desc>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="0" y="0" width="1504" height="1652" rx="0" fill="#e8eeeb" stroke="none"/>
+<text x="32" y="36" font-size="13" font-weight="600" fill="#09665c" text-anchor="start">MONEY TRACKER    /    03    /    WIREFRAME</text>
+<text x="32" y="74" font-size="27" font-weight="600" fill="#16221d" text-anchor="start">Desktop   /   Review monthly activity and where the money sits</text>
+<text x="32" y="102" font-size="16" font-weight="400" fill="#536159" text-anchor="start">1440 × 900 px     ·     Expanded navigation     ·     December 2026</text>
+<g transform="translate(32 128)">
+<rect x="-1" y="-1" width="1442" height="902" rx="18" fill="#dce5e0" stroke="none"/>
+<rect x="0" y="0" width="1440" height="900" rx="18" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="224" height="900" rx="18" fill="#f7f8f6" stroke="none"/>
+<rect x="204" y="0" width="20" height="900" rx="0" fill="#f7f8f6" stroke="none"/>
+<rect x="224" y="0" width="1" height="900" rx="0" fill="#dce5e0" stroke="none"/>
+<circle cx="41" cy="52" r="19" fill="#09665c"/>
+<text x="41" y="59" font-size="19" font-weight="600" fill="#ffffff" text-anchor="middle">M</text>
+<text x="70" y="58" font-size="19" font-weight="600" fill="#16221d" text-anchor="start">Money</text>
+<g transform="translate(176 41)">
+<path d="M3 5H21V19H3ZM9 5V19" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="16" y="108" width="192" height="48" rx="12" fill="#09665c" stroke="none"/>
+<text x="112" y="138" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle">+  Add transaction</text>
+<rect x="16" y="198" width="192" height="48" rx="12" fill="#e2f2eb" stroke="none"/>
+<g transform="translate(30 210)">
+<path d="M2 11L12 3L22 11 M5 9V21H10V15H14V21H19V9" fill="none" stroke="#09665c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="70" y="228" font-size="16" font-weight="600" fill="#09665c" text-anchor="start">Home</text>
+<g transform="translate(30 266)">
+<path d="M4 6H20M4 12H15M4 18H18" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="70" y="284" font-size="16" font-weight="600" fill="#536159" text-anchor="start">Activity</text>
+<g transform="translate(30 322)">
+<path d="M3 7V5L17 3V7M3 7H21V21H3ZM21 12H15V16H21" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="70" y="340" font-size="16" font-weight="600" fill="#536159" text-anchor="start">Accounts</text>
+<g transform="translate(30 378)">
+<path d="M4 12h.1M12 12h.1M20 12h.1" fill="none" stroke="#536159" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="70" y="396" font-size="16" font-weight="600" fill="#536159" text-anchor="start">More</text>
+<g transform="translate(30 830)">
+<path d="M3 7H21M3 17H21M8 4V10M15 14V20" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="70" y="848" font-size="16" font-weight="600" fill="#536159" text-anchor="start">Settings</text>
+<g transform="translate(272 0)">
+<text x="0" y="66" font-size="27" font-weight="600" fill="#16221d" text-anchor="start">Home</text>
+<text x="1070" y="64" font-size="16" font-weight="600" fill="#09665c" text-anchor="end">December 2026</text>
+<g transform="translate(1090 46)">
+<path d="M6 9L12 15L18 9" fill="none" stroke="#09665c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="0" y="98" width="1120" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="155" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Available today</text>
+<g transform="translate(138 138)">
+<path d="M2 12Q12 -2 22 12Q12 26 2 12M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12" fill="none" stroke="#09665c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="0" y="219" font-size="49" font-weight="600" fill="#16221d" text-anchor="start">₱13,590.00</text>
+<text x="482" y="156" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Assets</text>
+<text x="482" y="211" font-size="25" font-weight="600" fill="#16221d" text-anchor="start">₱13,590.00</text>
+<text x="702" y="156" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Liabilities</text>
+<text x="702" y="211" font-size="25" font-weight="600" fill="#16221d" text-anchor="start">₱800.00</text>
+<text x="922" y="156" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Net worth</text>
+<text x="922" y="211" font-size="25" font-weight="600" fill="#16221d" text-anchor="start">₱12,790.00</text>
+<rect x="0" y="265" width="1120" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="323" font-size="21" font-weight="600" fill="#16221d" text-anchor="start">This month</text>
+<text x="635" y="323" font-size="16" font-weight="600" fill="#09665c" text-anchor="end">Details</text>
+<text x="0" y="382" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Income</text>
+<text x="0" y="427" font-size="27" font-weight="600" fill="#17653b" text-anchor="start">+₱5,000</text>
+<text x="220" y="382" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Expenses</text>
+<text x="220" y="427" font-size="27" font-weight="600" fill="#ab3931" text-anchor="start">−₱1,710</text>
+<text x="440" y="382" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Net cash flow</text>
+<text x="440" y="427" font-size="27" font-weight="600" fill="#17653b" text-anchor="start">+₱3,590</text>
+<rect x="0" y="467" width="635" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="521" font-size="21" font-weight="600" fill="#16221d" text-anchor="start">Recent activity</text>
+<text x="635" y="521" font-size="16" font-weight="600" fill="#09665c" text-anchor="end">View all</text>
+<circle cx="19" cy="582" r="19" fill="#e2f2eb"/>
+<g transform="translate(7 570)">
+<path d="M5 19L19 5M5 8V19H16" fill="none" stroke="#17653b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="51" y="577" font-size="16" font-weight="600" fill="#16221d" text-anchor="start">Reimbursement</text>
+<text x="51" y="598" font-size="13" font-weight="400" fill="#536159" text-anchor="start">Travel · Bank</text>
+<text x="635" y="587" font-size="16" font-weight="600" fill="#17653b" text-anchor="end">+₱100.00</text>
+<rect x="50" y="625" width="585" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<circle cx="19" cy="657" r="19" fill="#e2f2eb"/>
+<g transform="translate(7 645)">
+<path d="M5 19L19 5M5 8V19H16" fill="none" stroke="#17653b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="51" y="652" font-size="16" font-weight="600" fill="#16221d" text-anchor="start">Card refund</text>
+<text x="51" y="673" font-size="13" font-weight="400" fill="#536159" text-anchor="start">Food · Credit card</text>
+<text x="635" y="662" font-size="16" font-weight="600" fill="#17653b" text-anchor="end">+₱200.00</text>
+<rect x="50" y="700" width="585" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<circle cx="19" cy="732" r="19" fill="#f7f8f6"/>
+<g transform="translate(7 720)">
+<path d="M2 8H21L16 3M22 16H3L8 21" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="51" y="727" font-size="16" font-weight="600" fill="#16221d" text-anchor="start">Card payment</text>
+<text x="51" y="748" font-size="13" font-weight="400" fill="#536159" text-anchor="start">Bank → Credit card</text>
+<text x="635" y="737" font-size="16" font-weight="600" fill="#536159" text-anchor="end">₱700.00</text>
+<rect x="50" y="775" width="585" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<circle cx="19" cy="807" r="19" fill="#f7f8f6"/>
+<g transform="translate(7 795)">
+<path d="M19 5L5 19M8 5H19V16" fill="none" stroke="#ab3931" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="51" y="802" font-size="16" font-weight="600" fill="#16221d" text-anchor="start">Groceries</text>
+<text x="51" y="823" font-size="13" font-weight="400" fill="#536159" text-anchor="start">Food · Credit card</text>
+<text x="635" y="812" font-size="16" font-weight="600" fill="#ab3931" text-anchor="end">−₱1,200.00</text>
+<rect x="687" y="307" width="1" height="521" rx="0" fill="#dce5e0" stroke="none"/>
+<g transform="translate(736 0)">
+<text x="0" y="323" font-size="21" font-weight="600" fill="#16221d" text-anchor="start">Accounts</text>
+<text x="384" y="323" font-size="16" font-weight="600" fill="#09665c" text-anchor="end">View all</text>
+<text x="0" y="384" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Bank</text>
+<text x="384" y="384" font-size="17" font-weight="600" fill="#16221d" text-anchor="end">₱11,590.00</text>
+<rect x="0" y="405" width="384" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="439" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Savings</text>
+<text x="384" y="439" font-size="17" font-weight="600" fill="#16221d" text-anchor="end">₱2,000.00</text>
+<rect x="0" y="460" width="384" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="494" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Credit card</text>
+<text x="384" y="494" font-size="17" font-weight="600" fill="#16221d" text-anchor="end">−₱800.00</text>
+<rect x="0" y="515" width="384" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="0" y="580" font-size="21" font-weight="600" fill="#16221d" text-anchor="start">Spending by category</text>
+<circle cx="196" cy="656" r="5" fill="#09665c"/>
+<text x="211" y="662" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Food</text>
+<text x="384" y="662" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">₱1,600</text>
+<circle cx="83" cy="705" r="70" fill="none" stroke="#09665c" stroke-width="21" stroke-dasharray="411.5302657333998 500" stroke-dashoffset="0" transform="rotate(-90 83 705)"/>
+<circle cx="196" cy="705" r="5" fill="#a07532"/>
+<text x="211" y="711" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Travel</text>
+<text x="384" y="711" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">₱100</text>
+<circle cx="83" cy="705" r="70" fill="none" stroke="#a07532" stroke-width="21" stroke-dasharray="25.720641608337488 500" stroke-dashoffset="-411.5302657333998" transform="rotate(-90 83 705)"/>
+<circle cx="196" cy="754" r="5" fill="#6171ac"/>
+<text x="211" y="760" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Fees</text>
+<text x="384" y="760" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">₱10</text>
+<circle cx="83" cy="705" r="70" fill="none" stroke="#6171ac" stroke-width="21" stroke-dasharray="2.5720641608337487 500" stroke-dashoffset="-437.2509073417373" transform="rotate(-90 83 705)"/>
+<text x="83" y="702" font-size="20" font-weight="600" fill="#16221d" text-anchor="middle">₱1,710</text>
+<text x="83" y="725" font-size="14" font-weight="400" fill="#536159" text-anchor="middle">Total</text>
+<text x="0" y="832" font-size="16" font-weight="600" fill="#09665c" text-anchor="start">View breakdown</text>
+</g>
+</g>
+</g>
+<text x="32" y="1092" font-size="13" font-weight="600" fill="#09665c" text-anchor="start">SECOND STATE    /    QUICK ENTRY</text>
+<text x="32" y="1142" font-size="28" font-weight="600" fill="#16221d" text-anchor="start">One form, two presentations</text>
+<text x="32" y="1207" font-size="19" font-weight="400" fill="#536159" text-anchor="start">On a phone, Add opens a bottom sheet.</text>
+<text x="32" y="1239" font-size="19" font-weight="400" fill="#536159" text-anchor="start">On desktop, it opens a centered dialog.</text>
+<text x="32" y="1320" font-size="13" font-weight="600" fill="#09665c" text-anchor="start">01</text>
+<text x="76" y="1320" font-size="18" font-weight="600" fill="#16221d" text-anchor="start">Start with the amount</text>
+<text x="76" y="1351" font-size="17" font-weight="400" fill="#536159" text-anchor="start">Use the last active wallet and today’s date.</text>
+<text x="32" y="1425" font-size="13" font-weight="600" fill="#09665c" text-anchor="start">02</text>
+<text x="76" y="1425" font-size="18" font-weight="600" fill="#16221d" text-anchor="start">Keep optional fields out of the way</text>
+<text x="76" y="1456" font-size="17" font-weight="400" fill="#536159" text-anchor="start">Split, notes and tags expand on demand.</text>
+<text x="32" y="1530" font-size="13" font-weight="600" fill="#09665c" text-anchor="start">03</text>
+<text x="76" y="1530" font-size="18" font-weight="600" fill="#16221d" text-anchor="start">Return to the previous task</text>
+<text x="76" y="1561" font-size="17" font-weight="400" fill="#536159" text-anchor="start">Restore focus after Save or Cancel.</text>
+<rect x="674" y="1060" width="798" height="564" rx="18" fill="#b6c5be" stroke="none"/>
+<rect x="838" y="1084" width="470" height="516" rx="18" fill="#ffffff" stroke="none"/>
+<g transform="translate(838 1093)">
+<text x="24" y="33" font-size="21" font-weight="600" fill="#16221d" text-anchor="start">Add transaction</text>
+<g transform="translate(426 14)">
+<path d="M6 6L18 18M6 18L18 6" fill="none" stroke="#16221d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="24" y="56" width="422" height="44" rx="12" fill="#f7f8f6" stroke="none"/>
+<rect x="27" y="59" width="136.66666666666666" height="38" rx="10" fill="#ffffff" stroke="#dce5e0"/>
+<text x="94.33333333333333" y="84" font-size="15" font-weight="600" fill="#09665c" text-anchor="middle">Expense</text>
+<text x="235" y="84" font-size="15" font-weight="600" fill="#536159" text-anchor="middle">Income</text>
+<text x="375.66666666666663" y="84" font-size="15" font-weight="600" fill="#536159" text-anchor="middle">Transfer</text>
+<text x="235" y="163" font-size="40" font-weight="600" fill="#16221d" text-anchor="middle">₱240.00</text>
+<text x="235" y="191" font-size="14" font-weight="400" fill="#536159" text-anchor="middle">Philippine peso</text>
+<rect x="24" y="214" width="422" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="24" y="246" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Account</text>
+<text x="418" y="246" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">Bank</text>
+<g transform="translate(424 228)">
+<path d="M9 6L15 12L9 18" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="24" y="266" width="422" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="24" y="298" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Category</text>
+<text x="418" y="298" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">Food</text>
+<g transform="translate(424 280)">
+<path d="M9 6L15 12L9 18" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="24" y="318" width="422" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="24" y="350" font-size="16" font-weight="400" fill="#536159" text-anchor="start">Date</text>
+<text x="418" y="350" font-size="16" font-weight="600" fill="#16221d" text-anchor="end">Today, 30 Dec</text>
+<g transform="translate(424 332)">
+<path d="M9 6L15 12L9 18" fill="none" stroke="#536159" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="24" y="370" width="422" height="1" rx="0" fill="#dce5e0" stroke="none"/>
+<text x="24" y="406" font-size="15" font-weight="600" fill="#09665c" text-anchor="start">+  Split expense</text>
+<text x="446" y="406" font-size="15" font-weight="600" fill="#09665c" text-anchor="end">Notes &amp; tags</text>
+<rect x="24" y="434" width="422" height="52" rx="12" fill="#09665c" stroke="none"/>
+<text x="235" y="466" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle">Save expense</text>
+</g>
+</g>
+</svg>

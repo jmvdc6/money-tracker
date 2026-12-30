@@ -1,0 +1,6 @@
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: false
+pmOnFail: error
+saveExact: true
+allowBuilds: {}

@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist
+coverage
+.pnpm-store
+playwright-report
+test-results
+DEVELOPMENT_PLAN.md
+docs/planning
