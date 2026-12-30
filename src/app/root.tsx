@@ -99,10 +99,10 @@ export function Root({ identity }: { identity: Identity | null }) {
   if (!identity)
     return (
       <Frame>
-        <h1 className="text-2xl font-semibold">Local setup required</h1>
+        <h1 className="text-2xl font-semibold">Setup required</h1>
         <p className="mt-3">
-          Start the Money Tracker Supabase stack, load its public settings and restart the app.
-          Allow site storage in this browser.
+          Allow site storage in this browser. Start Money Tracker with the verified development
+          project or a running local Supabase stack.
         </p>
       </Frame>
     )

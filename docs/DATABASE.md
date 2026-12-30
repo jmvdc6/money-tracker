@@ -1,8 +1,10 @@
 # Database design
 
-## Implemented locally in Phase 2
+For hosted development, follow the [target and migration checks](HOSTED_SUPABASE.md). The preflight and post-migration audit in `supabase/checks` are read-only. Keep the rolled-back write tests in `supabase/tests` isolated from normal development data.
 
-The [first migration](../supabase/migrations/20261230000100_identity_and_journal.sql) creates five private tables in `ledger`. The [local runbook](../supabase/README.md) covers installation, schema checks and a synthetic restore. No remote migration has been applied.
+## Phase 2 identity foundation
+
+The [first migration](../supabase/migrations/20261230000100_identity_and_journal.sql) creates five private tables in `ledger`. The [local runbook](../supabase/README.md) covers installation, schema checks and a synthetic restore. The owner approved this migration for the separate development project. It was applied and verified there.
 
 - An insert on `auth.users` creates a PHP profile with two minor digits, en-PH and Asia/Manila plus four system accounts for income, expense, opening equity and adjustment equity. A non-login role owns the private trigger function and can insert only the required columns. The function ignores user metadata.
 - Each table has RLS. Only `api` is exposed to the Data API. The security-invoker view `api.profiles` grants authenticated users read access to their own regional settings and ID. Underlying profile reads use `auth.uid()`. Anonymous clients have no access. Clients have no write grants or journal access.

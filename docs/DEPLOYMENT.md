@@ -1,6 +1,6 @@
 # Delivery and hosting
 
-Phase 2 runs locally. Do not publish the loopback build. No GitHub push, remote provisioning, live Pages configuration or deployment is needed for local verification.
+Use a dedicated Supabase Free project for [hosted development](HOSTED_SUPABASE.md) with the frontend served on this Mac. Keep automated fixture databases isolated. Cloudflare Pages is confirmed for frontend hosting. Defer its configuration until after the Phase 6 MVP is ready. No deployment is authorized.
 
 ## Reproducibility
 
@@ -12,15 +12,15 @@ Run [local setup and checks](../README.md). Keep .nvmrc, .node-version, engines.
 
 Set both production and preview explicitly, then compare version output in their build logs. Keep auto-publishing disabled. Do not connect a production backend to an untrusted preview.
 
-| Field                   | Value                                                                                                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build system            | v3                                                                                                                                                                                           |
-| Root / output           | Repository root / `dist`                                                                                                                                                                     |
-| NODE_VERSION            | `22.24.0`                                                                                                                                                                                    |
-| PNPM_VERSION            | `11.29.1`                                                                                                                                                                                    |
-| SKIP_DEPENDENCY_INSTALL | `1`                                                                                                                                                                                          |
-| Build command           | `node scripts/check-runtime.mjs && pnpm install --frozen-lockfile && pnpm build`                                                                                                             |
-| Application variables   | Phase 2 accepts only loopback VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY. Review and allowlist the exact hosted project URL in Vite and the Auth adapter before any future release. |
+| Field                   | Value                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build system            | v3                                                                                                                                                                     |
+| Root / output           | Repository root / `dist`                                                                                                                                               |
+| NODE_VERSION            | `22.24.0`                                                                                                                                                              |
+| PNPM_VERSION            | `11.29.1`                                                                                                                                                              |
+| SKIP_DEPENDENCY_INSTALL | `1`                                                                                                                                                                    |
+| Build command           | `node scripts/check-runtime.mjs && pnpm install --frozen-lockfile && pnpm build`                                                                                       |
+| Application variables   | Hosted development is restricted to the interactive dev server. Design a production allowlist and separate public configuration during the Pages review after Phase 6. |
 
 Fail on a missing or mismatched tool. Verify direct SPA navigation, redirects, assets, headers, secret exclusion and current free limits before publication. Include no service credentials, database connection strings or SMTP secrets in client variables.
 

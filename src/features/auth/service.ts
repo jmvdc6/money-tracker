@@ -4,7 +4,8 @@ import type { Database } from '@/lib/database.types'
 export type Profile = Database['api']['Views']['profiles']['Row']
 
 export function createIdentity(url: string, key: string) {
-  const sessionKey = 'money-tracker.session.' + new URL(url).port
+  const endpoint = new URL(url)
+  const sessionKey = 'money-tracker.session.' + (endpoint.port || endpoint.hostname)
   const linkKey = sessionKey + '.link'
   const callback = location.origin + '/auth/callback'
   let store = window.sessionStorage
@@ -171,18 +172,13 @@ export function createIdentity(url: string, key: string) {
 
 export type Identity = ReturnType<typeof createIdentity>
 
-export function localIdentity() {
-  const url: unknown = import.meta.env.VITE_SUPABASE_URL
-  const key: unknown = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  if (
-    typeof url !== 'string' ||
-    !/^http:\/\/127\.0\.0\.1:\d+$/.test(url) ||
-    typeof key !== 'string' ||
-    !/^sb_publishable_[\w-]+$/.test(key)
-  )
-    return null
+declare const __MONEY_TRACKER_TARGET__: { url: string; key: string } | null
+
+export function configuredIdentity() {
+  const target = __MONEY_TRACKER_TARGET__
+  if (!target) return null
   try {
-    return createIdentity(url, key)
+    return createIdentity(target.url, target.key)
   } catch {
     return null
   }

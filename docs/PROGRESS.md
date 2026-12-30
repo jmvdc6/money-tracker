@@ -1,8 +1,22 @@
 # Progress
 
+## 31 December 2026 · Hosted development preparation
+
+**Hosted development verified.** The owner confirmed Free / $0 in Frankfurt and approved only the Phase 2 identity migration. Phase 3 is authorized. The [hosted runbook](HOSTED_SUPABASE.md) covers target verification, migration approval, Auth, Data API and cost controls. Frontend hosting is deferred until after Phase 6.
+
+- The signed-in CLI initially showed one active project, Little Chasen POS. No POS database or keys were accessed. The CLI inventory does not confirm the billing plan or the remaining allowance for each administrator.
+- Added a dev-only hosted mode with a pinned project reference, organization, project name and status checks, in-memory public settings and session storage scoped by endpoint. Added read-only SQL checks for the fresh target and migrated identity schema.
+- Reviewed the sole migration `20261230000100_identity_and_journal.sql` without changing it. Its Auth trigger covers new users only. Verify an empty target and permissions to create the non-login bootstrap role and trigger before requesting approval. The Phase 2 rebuild and restore results below apply to this same migration.
+- macOS passed the frozen install, dependency audit, formatting, lint, TypeScript, 22 unit tests, five integration tests and an unconfigured production build. Five CLI checks rejected hosted build, preview and CI use, a nonlocal build URL and a privileged key. Chrome verified the signed-out routes and widths 320, 390, 820 and 1440 using synthetic loopback settings with external requests blocked. Runtime pins, dependency versions and the lockfile are unchanged.
+- Verified a separate Money Tracker organization and healthy `money-tracker-dev` project in eu-central-1. The read-only preflight confirmed PostgreSQL 17, empty Auth and public schema, no naming conflicts and the required permissions. Migration history was empty. Dry run listed only the initial migration and no seeds or separate role file.
+- The CLI selected the publishable key for the verified project. Chrome loaded the signed-out hosted configuration on port 5198 with external requests blocked. The existing listener on 5173 was left alone. Previewed the settings diff for the separate hosted configuration.
+- Applied only 20261230000100 with Vault changes skipped. Remote and local migration history matched. Scoped Auth and API settings matched the reviewed diff after applying. Verified five RLS tables and ownership policies, four journal triggers and restricted grants. The ledger test transaction passed and rolled back to zero users, transactions and postings.
+- Anonymous access returned 401. Two approved temporary identities each read exactly one profile. Private reads and direct writes failed. Auth recovery via a generated link, password update, old password rejection and browser sign-in, reload, sign-out and redirect all passed. Removed both users and their system rows with approval. Real email delivery has not been tested.
+- Hosted type generation includes additional PostgREST metadata, different helper defaults and nullable profile view fields. Schema definitions otherwise matched. Keep the local generated types canonical for CI. The profile source has non-null constraints.
+
 ## 31 December 2026 · Phase 2 identity and database
 
-**Implemented locally.** Phase 3 accounts and wallets awaits approval. See the [roadmap](ROADMAP.md) and [local setup](../README.md#local-setup).
+**Implemented locally.** See the [roadmap](ROADMAP.md) and [local setup](../README.md#local-setup).
 
 ### Delivered
 

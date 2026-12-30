@@ -1,0 +1,47 @@
+# Hosted development on macOS
+
+Run the Vite frontend on this Mac and use one dedicated hosted Supabase **Free** project for development and manual integration testing. Use only synthetic financial records. CI, Playwright fixtures, SQL fixture tests and restore rehearsals stay on disposable local stacks. No Docker or local Postgres is needed for hosted development.
+
+## Create the boundary once
+
+1. In [Supabase](https://supabase.com/dashboard/organizations) check the organization plan and [free project allowance](https://supabase.com/docs/guides/platform/billing-faq). A separate **Money Tracker** Free organization keeps team membership separate. Each Owner or Admin has a limit of two active Free projects across organizations. A new organization does not increase that allowance. Stop if Supabase requires an upgrade, payment or changes to Little Chasen POS.
+2. Use [New project](https://supabase.com/dashboard/new) in Money Tracker. Enter `money-tracker-dev`, choose Singapore if available, select standard PostgreSQL and enable the Data API. Store a unique generated database password in a password manager. Verify a zero charge. Leave add-ons, branches, external integrations and sample data off. Never import a POS database, token or key.
+3. Wait for healthy status. Cross-check the name, organization and reference in the dashboard URL and Project Settings. A reference identifies the project and can be shared for verification. Keep database credentials, access tokens, private API keys, sign-in links and verification codes out of chat, shell history, logs and Git.
+
+## Verify before migrating
+
+Use the [pinned runtime](../README.md#local-setup). Run `nvm use`, `node scripts/check-runtime.mjs` and `pnpm install --frozen-lockfile`. If needed, authenticate through `pnpm exec supabase login` in your private terminal. Use the existing CLI login where available. Never export a token to Vite.
+
+1. Match the requested reference to exactly one healthy `money-tracker-dev` in the intended Free organization using CLI project metadata. Confirm it differs from POS without querying POS. Never use implicit remote targets or link this checkout to another project.
+2. On the verified new project only, run the [preflight](../supabase/checks/hosted-preflight.sql) with the CLI's read-only flag. Check the database version, empty Auth and public schema, role permissions and absence of existing application objects. Inspect migration history and a dry run. Pass the exact project reference in place of REF throughout. Do not paste unfiltered CLI output into logs.
+
+```sh
+pnpm exec supabase db query --remote=REF --read-only --file supabase/checks/hosted-preflight.sql
+pnpm exec supabase migration list --remote=REF
+pnpm exec supabase db push --remote=REF --dry-run --skip-vault
+```
+
+3. Review the [initial migration](../supabase/migrations/20261230000100_identity_and_journal.sql). It creates the private ledger, profile view, bootstrap role and Auth trigger. It does not backfill existing identities. The fresh target must have no users. See [prior local rebuild and restore evidence](PROGRESS.md) and [recovery guide](../supabase/README.md). If the target contains data or unexpected history, stop and reconcile before any change.
+4. **Stop for explicit migration approval** naming the exact project reference and pending migration files. Recheck the target and file hashes immediately before applying. Exclude Vault updates, seeds and unrelated roles. If a migration fails, suspend signups, inspect history and review a forward fix. Never reset a remote database, edit applied history or retry blindly.
+
+## Configure the project after approval
+
+Use the [hosted settings file](../config/hosted/supabase/config.jsonc) for the development project. Preview the declared differences with `pnpm exec supabase config diff --workdir config/hosted --remote=REF` before any update. Confirm the exact reference and review only declared changes. Keep hosted mail limits, MFA and unrelated services unchanged. Never push the root local stack configuration. Port 5198 gives hosted development a separate browser origin from the loopback test stack.
+
+- Local config.jsonc does not configure a hosted project. In [Data API settings](https://supabase.com/docs/guides/api/using-custom-schemas), expose only `api` after migration. Keep `ledger` private. Use the migration's narrow grants. Skip the broad grants shown in generic examples.
+- In Authentication, enable email and password, require email confirmation, disable anonymous sign-ins and set a 12-character password minimum. Align email OTP expiry and access token lifetime to 900 seconds and keep refresh token rotation enabled. Keep normal hosted rate limits.
+- Set the [Site URL](https://supabase.com/docs/guides/auth/redirect-urls) to `http://127.0.0.1:5198`. Allow the exact redirect `http://127.0.0.1:5198/auth/callback`. Avoid wildcard redirects, previews and public hosting domains.
+- Put only `MONEY_TRACKER_PROJECT_REF=REF` in ignored `.env.hosted.local` at the repository root, replacing REF with the verified value. Run `pnpm dev:hosted`. Vite checks the reference, organization, exact project name and healthy status with the CLI on startup. It derives the project URL and selects just the [publishable key](https://supabase.com/docs/guides/api/api-keys) in memory. No private key is needed. Restart after a key change. Normal builds accept only loopback settings or an unconfigured shell. Hosted mode is disabled for builds, preview and CI.
+
+## Verify before Phase 3
+
+1. Check migration history and compare generated `api,ledger` types to the reviewed types. Run [the read-only audit](../supabase/checks/hosted-identity.sql) with the same explicit target and read-only flag. Expect five RLS tables, five ownership policies, four journal triggers, true privilege checks and zero missing profiles, incomplete system accounts or invalid entries. An empty journal alone cannot prove rejection of invalid writes.
+2. Test registration and confirmation with an authorized team inbox. Open the latest link in the same browser profile and origin. Check sign-in, reload, Settings sign-out, protected-route redirect and password reset. The [built-in email provider](https://supabase.com/docs/guides/auth/auth-smtp) restricts delivery to team addresses and currently allows two messages per hour per project. Do not add administrators for test email or disable confirmation. A dashboard-created, confirmed synthetic user can exercise a second identity without sending mail.
+3. In independent browser profiles, confirm each user sees exactly their own profile. Verify foreign filters return no rows, anonymous reads and profile mutations fail, and the private ledger is unavailable through the Data API. Never share tokens or network captures.
+4. Verify a balanced pair, rejection of empty and unbalanced entries, cross-owner links, late appends and immutability under a rolled-back synthetic transaction on the checked development target. Review the exact write scope first. Keep `pnpm test:db` and `pnpm test:e2e` loopback-only. Record hosted evidence separately from local evidence.
+
+## Cost and release controls
+
+Check [pricing](https://supabase.com/pricing) and organization Usage before onboarding and periodically during development. Stay below 500 MB database storage per project and the shared free quotas including 5 GB egress. Keep storage uploads, paid compute, branching, custom domains, paid mail, PITR and external services off. Use short manual sessions. Allow idle projects to pause after a week. Check status again after resuming. Keep encrypted backups outside the repository before later schema changes.
+
+Cloudflare Pages is the confirmed frontend host. Defer configuration until after Phase 6 MVP acceptance. A production backend, release credentials, migrations and deployment each need separate review.

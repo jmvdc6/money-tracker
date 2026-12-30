@@ -1,5 +1,11 @@
 # Decisions
 
+## 31 December 2026 · Hosted development
+
+- Use a dedicated Supabase Free project for development and manual testing from macOS 13.2.1. Keep disposable Linux stacks for automated fixtures, migration rehearsal and recovery checks. Never share the POS project's database or keys.
+- Use the existing pinned CLI and the verified project reference in an ignored file. Derive the public settings in memory at startup. Keep hosted mode out of automated builds and CI.
+- Configure Cloudflare Pages after Phase 6. This decision covers hosting selection only. Migration and deployment approvals remain separate.
+
 ## 31 December 2026 · Identity and database
 
 - Pin Supabase CLI 3.8.0 and commit the separate service manifest `supabase.lock` for reproducible local stacks. Use PostgreSQL 17 and local Mailpit. Keep the experimental stack unlinked and restrict client configuration to loopback until a hosting review.

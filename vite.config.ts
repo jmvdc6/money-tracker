@@ -2,19 +2,20 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { loadEnv } from 'vite'
-import { cwd } from 'node:process'
+import { cwd, env } from 'node:process'
 import { defineConfig } from 'vitest/config'
+import { developmentTarget, localTarget } from './scripts/target.ts'
 
-export default defineConfig(({ mode }) => {
-  const config = loadEnv(mode, cwd())
-  const url = config.VITE_SUPABASE_URL
-  const key = config.VITE_SUPABASE_PUBLISHABLE_KEY
-  if (
-    (url || key) &&
-    (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url ?? '') || !/^sb_publishable_[\w-]+$/.test(key ?? ''))
-  )
-    throw Error('Phase 2 accepts only a local Supabase URL and a publishable key')
+export default defineConfig(({ mode, command, isPreview }) => {
+  const target =
+    mode === 'hosted'
+      ? developmentTarget(command, !!isPreview, !!env.CI || !!env.VITEST)
+      : localTarget(loadEnv(mode, cwd()))
   return {
+    // Only pass the validated pair to the client. Never expose ambient VITE_* values.
+    envDir: false,
+    envPrefix: [],
+    define: { __MONEY_TRACKER_TARGET__: JSON.stringify(target) },
     build: {
       rolldownOptions: {
         output: {

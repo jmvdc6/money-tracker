@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { Root } from './app/root'
-import { localIdentity } from './features/auth/service'
+import { configuredIdentity } from './features/auth/service'
 import { watchTheme } from './features/settings/preferences'
 import './styles/app.css'
 
@@ -13,7 +13,7 @@ if (!root) throw Error('Missing root')
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <Root identity={localIdentity()} />
+      <Root identity={configuredIdentity()} />
     </BrowserRouter>
   </StrictMode>,
 )

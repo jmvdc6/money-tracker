@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Plan approved on 30 December 2026. Phases 1 and 2 were authorized locally. Phase 3 awaits approval. See [progress](PROGRESS.md) for evidence and limitations. Every phase requires review before beginning the next.
+Plan approved on 30 December 2026. Phases 1 and 2 are complete locally. Phase 3 is authorized once [hosted development verification](HOSTED_SUPABASE.md) succeeds. Each remote migration still requires explicit approval. Configure Cloudflare Pages after Phase 6 MVP acceptance. See [progress](PROGRESS.md) for evidence and limitations.
 
 ## Delivery sequence
 

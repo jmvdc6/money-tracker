@@ -2,7 +2,9 @@
 
 ## Current implementation
 
-The application is a client-rendered React SPA. Vite builds static files into dist. A local Supabase stack provides Auth, PostgreSQL, the Data API and a Mailpit test inbox. No private API key, external assets or service worker are required.
+The application is a client-rendered React SPA. Vite builds static files into dist. Supabase provides Auth, PostgreSQL and the Data API. Manual integration uses a [dedicated hosted development project](HOSTED_SUPABASE.md). Automated integration uses an isolated local stack with Mailpit. No private API key, external assets or service worker are required.
+
+- `scripts/target.ts` validates the configured endpoint before startup. In hosted mode Vite reads a project reference from an ignored file, verifies the reference, organization, name and status via the signed-in CLI and derives the HTTPS URL. Only that URL and a publishable key reach the app. CI, previews and production builds reject hosted mode. Browser session and email verifier keys are scoped by hosted hostname or local port.
 
 - `src/main.tsx` initializes the system-theme listener before rendering, then mounts Strict Mode and BrowserRouter. The hot-reload cleanup removes the subscription.
 - `src/features/auth` owns TanStack Form inputs, Zod validation and the Supabase adapter. Public routes include `/sign-in`, `/register`, `/verify` and `/forgot-password`. A separate client handles PKCE links at `/auth/callback`. The app strips the query before rendering and allows `/reset-password` only after a recovery event. The verifier is shared across tabs of the same origin. Recovery credentials stay in memory. Confirmation and password changes lead back to sign-in.

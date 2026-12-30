@@ -4,6 +4,10 @@ A mobile-first personal finance tracker for manual entry. Phase 2 adds local ema
 
 [Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Phone](tests/e2e/visual.spec.ts-snapshots/home-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/home-820-light-chromium-linux.png) · [Desktop in dark mode](tests/e2e/visual.spec.ts-snapshots/home-1440-dark-chromium-linux.png)
 
+## Hosted development on this Mac
+
+Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits until after Phase 6.
+
 ## Local setup
 
 Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.
@@ -29,7 +33,7 @@ In each new terminal run `nvm use` before using pnpm. Without nvm select the exa
 
 ## Verify changes
 
-Keep the local stack running for SQL, schema comparison and browser tests. Build after startup so Playwright uses the current local URL. Use an isolated stack because browser tests create users and inbox messages.
+Formatting, lint, type checks, Vitest, audit and the unconfigured build run directly on this Mac. Keep a disposable local stack running for SQL, schema comparison and browser tests. Build after local startup so Playwright uses the current local URL. Browser tests create users and inbox messages. Never aim them at hosted Supabase.
 
 ```sh
 pnpm check:runtime
@@ -60,15 +64,15 @@ Use pnpm exclusively. Before editing dependencies inspect `pnpm view <package>@<
 
 ## Troubleshooting
 
-| Symptom                                       | Action                                                                                                                                                                |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS dyld error before Node starts           | Run `nvm use` and `hash -r` first. Check `type -a node npm pnpm corepack`. A newer default Node fails on this workstation.                                            |
-| Wrong package manager or shim                 | Re-enable Corepack under the pinned Node, check `pnpm --version`, then repeat the runtime guard. Keep signature checks enabled.                                       |
-| Engine, peer or frozen lock failure           | Compare pins and `pnpm why <package>`. Resolve a compatible set and review an intentional lock update. Leave strict settings enabled.                                 |
-| Native binding fails                          | Check architecture, OS support, optional packages and requested scripts. Install independently on each platform. Never transfer node_modules.                         |
-| Missing browser or unexpected screenshot diff | Verify browser installation has finished, use the pinned Playwright release and Ubuntu 24.04 with Liberation Sans. Inspect test-results before updating any baseline. |
-| Local setup required                          | Allow site storage, run `pnpm local:start`, then restart Vite and rebuild the preview.                                                                                |
-| Email link unavailable                        | Check the exact origin and browser profile. Request a new link and open only the latest message.                                                                      |
+| Symptom                                       | Action                                                                                                                                                                                       |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS dyld error before Node starts           | Run `nvm use` and `hash -r` first. Check `type -a node npm pnpm corepack`. A newer default Node fails on this workstation.                                                                   |
+| Wrong package manager or shim                 | Re-enable Corepack under the pinned Node, check `pnpm --version`, then repeat the runtime guard. Keep signature checks enabled.                                                              |
+| Engine, peer or frozen lock failure           | Compare pins and `pnpm why <package>`. Resolve a compatible set and review an intentional lock update. Leave strict settings enabled.                                                        |
+| Native binding fails                          | Check architecture, OS support, optional packages and requested scripts. Install independently on each platform. Never transfer node_modules.                                                |
+| Missing browser or unexpected screenshot diff | Verify browser installation has finished, use the pinned Playwright release and Ubuntu 24.04 with Liberation Sans. Inspect test-results before updating any baseline.                        |
+| Setup required                                | Allow site storage. For manual testing check the CLI login and hosted reference and use `pnpm dev:hosted`. For loopback checks run `pnpm local:start`, restart Vite and rebuild the preview. |
+| Email link unavailable                        | Check the exact origin and browser profile. Request a new link and open only the latest message.                                                                                             |
 
 ## Project guide
 

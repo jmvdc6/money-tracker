@@ -13,3 +13,5 @@ blob-report/
 .wrangler/
 *.dump
 backups/
+config/hosted/supabase/.temp/
+config/hosted/supabase/.link.json
