@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Approved on 30 December 2026. Only Phase 1 is authorized. See [progress](PROGRESS.md) for actual status. Every phase requires review before beginning the next.
+Plan approved on 30 December 2026. Phases 1 and 2 were authorized locally. Phase 3 awaits approval. See [progress](PROGRESS.md) for evidence and limitations. Every phase requires review before beginning the next.
 
 ## Delivery sequence
 

@@ -4,7 +4,14 @@ import ts from 'typescript-eslint'
 import hooks from 'eslint-plugin-react-hooks'
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', 'test-results', 'playwright-report', '.pnpm-store']),
+  globalIgnores([
+    'src/lib/database.types.ts',
+    'dist',
+    'coverage',
+    'test-results',
+    'playwright-report',
+    '.pnpm-store',
+  ]),
   {
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],

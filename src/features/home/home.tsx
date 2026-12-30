@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { Profile } from '@/features/auth/service'
 import { Link } from 'react-router'
 import { ArrowUpRight, Banknote, CalendarDays, ChevronRight, Clock3, SunMoon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -44,8 +45,7 @@ function About() {
           available yet.
         </p>
         <p className="mb-6 text-sm text-muted-foreground">
-          Only your theme preference is saved in this browser. No financial information is
-          collected.
+          Your profile is private. Sign out in Settings when you finish on a shared device.
         </p>
         <DialogClose asChild>
           <Button className="w-full">Got it</Button>
@@ -55,7 +55,7 @@ function About() {
   )
 }
 
-export function Home() {
+export function Home({ profile }: { profile: Profile }) {
   const mode = usePreferences((state) => state.mode)
   return (
     <>
@@ -98,8 +98,8 @@ export function Home() {
         <dl className="divide-y">
           {(
             [
-              [Banknote, 'Currency', 'Philippine peso (PHP)'],
-              [Clock3, 'Time zone', 'Asia/Manila'],
+              [Banknote, 'Currency', 'Philippine peso (' + profile.currency + ')'],
+              [Clock3, 'Time zone', profile.time_zone],
             ] as const
           ).map(([Icon, label, value]) => (
             <div

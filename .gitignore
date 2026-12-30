@@ -11,3 +11,5 @@ blob-report/
 *.tsbuildinfo
 *.log
 .wrangler/
+*.dump
+backups/

@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test'
+import { confirmedUser, login, type credentials } from './local'
+let account: ReturnType<typeof credentials>
+test.beforeAll(async () => {
+  account = (await confirmedUser()).account
+})
+test.beforeEach(async ({ page }) => {
+  await login(page, account)
+})
 
 test('deep links, system mode and explicit preference survive navigation', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })

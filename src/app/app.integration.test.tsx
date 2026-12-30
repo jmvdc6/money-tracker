@@ -7,7 +7,16 @@ import { usePreferences } from '@/features/settings/preferences'
 function open(path = '/') {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App
+        profile={{
+          user_id: 'synthetic',
+          currency: 'PHP',
+          locale: 'en-PH',
+          minor_digits: 2,
+          time_zone: 'Asia/Manila',
+        }}
+        onSignOut={() => {}}
+      />
     </MemoryRouter>,
   )
 }

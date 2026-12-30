@@ -1,6 +1,15 @@
 # Database design
 
-**Approved design only.** No database, credentials, schema, migration or Supabase project is created by Phase 1. Build the foundation locally during Phase 2, then introduce feature-specific tables alongside each phase.
+## Implemented locally in Phase 2
+
+The [first migration](../supabase/migrations/20261230000100_identity_and_journal.sql) creates five private tables in `ledger`. The [local runbook](../supabase/README.md) covers installation, schema checks and a synthetic restore. No remote migration has been applied.
+
+- An insert on `auth.users` creates a PHP profile with two minor digits, en-PH and Asia/Manila plus four system accounts for income, expense, opening equity and adjustment equity. A non-login role owns the private trigger function and can insert only the required columns. The function ignores user metadata.
+- Each table has RLS. Only `api` is exposed to the Data API. The security-invoker view `api.profiles` grants authenticated users read access to their own regional settings and ID. Underlying profile reads use `auth.uid()`. Anonymous clients have no access. Clients have no write grants or journal access.
+- Transactions own immutable journal entries with unique revisions. Each entry declares 2–1,000 lines. Deferred checks require exactly that many nonzero postings with an exact sum of zero, including after attempted appends. The most negative bigint is excluded so each amount can be reversed. Composite keys keep all references within an owner. The profile constrains all accounts and entries to PHP.
+- Generated types cover both schemas for development. Treat private bigint mappings as unsafe for JavaScript arithmetic. Future public money views must cast amounts and sums to strings.
+
+The remaining sections specify the full design. Wallet commands, receipts, corrections, mutable preferences and reporting belong to subsequent phases.
 
 ## Access and migration contract
 

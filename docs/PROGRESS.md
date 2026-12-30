@@ -1,8 +1,33 @@
 # Progress
 
+## 31 December 2026 · Phase 2 identity and database
+
+**Implemented locally.** Phase 3 accounts and wallets awaits approval. See the [roadmap](ROADMAP.md) and [local setup](../README.md#local-setup).
+
+### Delivered
+
+- Email signup, confirmation, resend, sign-in, optional remember-device storage, password recovery and sign-out. The private shell requires a verified owner profile. Settings retains device appearance preferences.
+- Local Supabase stack with Mailpit, one ordered PostgreSQL migration, five RLS-protected tables, four hidden system accounts per owner, a read-only profile view and a balanced append-only journal. No wallet controls, public posting command or real financial records.
+- Generated database types, SQL tests, local environment scripts, visual checks and a [synthetic restore procedure](../supabase/README.md). CI now starts and stops a local stack and checks schema drift.
+
+### Evidence
+
+- Ubuntu 24.04 ARM64 ran the frozen install, SQL policy tests, type regeneration comparison, lint, TypeScript and production build. All 12 unit and 5 integration tests passed.
+- macOS 13.2.1 passed the runtime guard, frozen install, formatting, lint, all 17 Vitest checks and the unconfigured production build. The dependency audit reported no known vulnerabilities at verification time.
+- All 48 Playwright checks passed across Chromium, Firefox and WebKit. Nine reviewed Linux screenshots cover Home and sign-in. Authentication used real local email links with synthetic users. Checks include reload, failed refresh of an expired session, invalid callbacks, old password rejection after reset and two-user API isolation.
+- Rebuilt the migration from an empty local stack. SQL rejected empty, unbalanced and cross-owner postings, late balanced pairs and edits. A balanced pair above JavaScript’s safe integer range retained exact values.
+- Restored application schemas into an isolated database with synthetic Auth IDs. Two profiles, eight system accounts, one entry and two postings matched the source. Net sum was zero, absolute sum 30,000 centavos. All five RLS flags and the trigger owner matched. The authenticated subject saw one profile.
+- A synthetic privileged key was rejected before bundling. The configured Linux build passed a check for secret-key and local database URL patterns.
+
+### Boundaries and follow-up
+
+- This macOS 13.2.1 workstation predates the native Supabase runtime requirement. Database and browser checks used a temporary Ubuntu VM. Use a supported local runtime to run the app. No persistent backend or credentials were installed on the Mac.
+- Only local Mailpit delivery and application-schema recovery were exercised. Hosted Auth restoration, SMTP, a free project slot, backup ownership, hosted CI and physical device testing remain open. No remote project, migration, push or deployment was performed.
+- Next, review Phase 3 before implementing wallet metadata, opening entries, idempotency, history and archiving.
+
 ## 30 December 2026 · Phase 1 foundation
 
-**Implemented locally.** The next phase is identity and database. It requires separate approval. The [roadmap](ROADMAP.md) defines acceptance and sequencing.
+**Implemented locally.** Historical Phase 1 results follow.
 
 ### Delivered
 

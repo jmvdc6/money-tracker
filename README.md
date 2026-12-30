@@ -1,12 +1,14 @@
 # Money Tracker
 
-A mobile-first personal finance tracker for manual entry. The Phase 1 preview includes Home, device appearance settings, a responsive navigation shell and a preview information dialog. The regional defaults are PHP and Asia/Manila. No sign-in, financial data, backend or offline functionality is active yet.
+A mobile-first personal finance tracker for manual entry. Phase 2 adds local email registration, confirmation, password recovery and private profiles to the responsive Home and Settings screens. The database enforces balanced journal entries. Wallets, transaction entry and offline access are still planned. Use synthetic data only.
 
-[Phone](tests/e2e/visual.spec.ts-snapshots/home-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/home-820-light-chromium-linux.png) · [Desktop in dark mode](tests/e2e/visual.spec.ts-snapshots/home-1440-dark-chromium-linux.png)
+[Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Phone](tests/e2e/visual.spec.ts-snapshots/home-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/home-820-light-chromium-linux.png) · [Desktop in dark mode](tests/e2e/visual.spec.ts-snapshots/home-1440-dark-chromium-linux.png)
 
 ## Local setup
 
-Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. In a shell with nvm available, start at the repository root.
+Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.
+
+Start in the repository root with nvm available.
 
 ```sh
 nvm install
@@ -15,12 +17,19 @@ corepack enable pnpm
 corepack pnpm@11.29.1 --version
 node scripts/check-runtime.mjs
 pnpm install --frozen-lockfile
+pnpm local:start
 pnpm dev
 ```
 
-Open the local URL printed by Vite. In each new terminal run `nvm use` before using pnpm. For machines without nvm select the exact Node release from [.node-version](.node-version) before enabling Corepack. No credentials, .env file or remote services are required.
+Open [Money Tracker](http://127.0.0.1:5173). Use the exact IP and port for email callbacks. Register with a made-up address such as `demo@example.test` and a unique test password. Open Mailpit at the address printed by `pnpm local:start` and follow the newest link within 15 minutes in the same browser. Sign in and check Settings for sign-out. Forgot password uses the same inbox.
+
+Startup writes only public client settings and the test inbox URL to ignored `.env.local`. Restart Vite or rebuild after changes. Missing settings show a setup message. No hosted project or credentials are needed. See the [local database guide](supabase/README.md) for generated types, diagnostics and restore checks. Stop the server with Ctrl+C and run `pnpm local:stop` when finished.
+
+In each new terminal run `nvm use` before using pnpm. Without nvm select the exact Node release from [.node-version](.node-version) before enabling Corepack.
 
 ## Verify changes
+
+Keep the local stack running for SQL, schema comparison and browser tests. Build after startup so Playwright uses the current local URL. Use an isolated stack because browser tests create users and inbox messages.
 
 ```sh
 pnpm check:runtime
@@ -29,6 +38,8 @@ pnpm lint
 pnpm typecheck
 pnpm test:unit
 pnpm test:integration
+pnpm test:db
+pnpm db:types:check
 pnpm audit
 pnpm build
 pnpm preview
@@ -56,7 +67,8 @@ Use pnpm exclusively. Before editing dependencies inspect `pnpm view <package>@<
 | Engine, peer or frozen lock failure           | Compare pins and `pnpm why <package>`. Resolve a compatible set and review an intentional lock update. Leave strict settings enabled.                                 |
 | Native binding fails                          | Check architecture, OS support, optional packages and requested scripts. Install independently on each platform. Never transfer node_modules.                         |
 | Missing browser or unexpected screenshot diff | Verify browser installation has finished, use the pinned Playwright release and Ubuntu 24.04 with Liberation Sans. Inspect test-results before updating any baseline. |
-| Theme disappears on reload                    | Browser storage may be blocked. Appearance works in memory and shows a warning in that case.                                                                          |
+| Local setup required                          | Allow site storage, run `pnpm local:start`, then restart Vite and rebuild the preview.                                                                                |
+| Email link unavailable                        | Check the exact origin and browser profile. Request a new link and open only the latest message.                                                                      |
 
 ## Project guide
 

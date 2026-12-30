@@ -12,7 +12,7 @@ export default defineConfig({
     locale: 'en-PH',
     timezoneId: 'Asia/Manila',
     reducedMotion: 'reduce',
-    trace: 'retain-on-failure',
+    trace: 'off',
   },
   projects: [
     {
@@ -26,7 +26,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' }, testIgnore: '**/visual.spec.ts' },
   ],
   webServer: {
-    command: 'pnpm preview --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'pnpm preview',
     url: origin,
     reuseExistingServer: false,
   },

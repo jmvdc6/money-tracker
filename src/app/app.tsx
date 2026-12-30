@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { House, Settings2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -61,10 +61,7 @@ function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
   )
 }
 
-export function App() {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { mutations: { retry: false } } }),
-  )
+export function App({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -74,7 +71,7 @@ export function App() {
     main.current?.focus()
   }, [pathname])
   return (
-    <QueryClientProvider client={client}>
+    <>
       <a
         href="#main"
         className="fixed top-3 left-3 z-40 -translate-y-32 rounded-control bg-card p-3 focus:translate-y-0"
@@ -91,9 +88,19 @@ export function App() {
         >
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<Home />} />
+            <Route path="/home" element={<Home profile={profile} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
-            <Route path="/settings/appearance" element={<Appearance />} />
+            <Route
+              path="/settings/appearance"
+              element={
+                <>
+                  <Appearance />
+                  <Button className="mt-8" onClick={onSignOut}>
+                    Sign out
+                  </Button>
+                </>
+              }
+            />
             <Route
               path="*"
               element={
@@ -108,6 +115,6 @@ export function App() {
           </Routes>
         </main>
       </div>
-    </QueryClientProvider>
+    </>
   )
 }

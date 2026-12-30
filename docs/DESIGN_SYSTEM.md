@@ -4,6 +4,8 @@ Use native system typography and a single restrained teal accent. Typography, wh
 
 ## Current components
 
+- Account screens use a single form up to 25 rem wide, with the wallet illustration alongside on desktop. Use visible labels, password-manager autocomplete, a show/hide control, associated inline validation and announced status messages. Keep remember-device unchecked. Provide recovery links for expired emails and a visible retry or sign-out path when profile verification fails.
+
 - Use the local shadcn-style Button for primary, ghost and link-as-button treatments. The `cn` helper merges conditional classes. Radix Dialog supplies focus containment, Escape handling, title, description and focus return. Present it as a bottom sheet below tablet width and a centered dialog above.
 - Use the controlled Radix radio group for one-of-many choices. Show the selected label and check along with the border. Provide the storage warning inline with a status role.
 - Home uses a decorative wallet illustration and displays no fictional account values. The Manila date follows the current day. Currency and time zone are read-only defaults at this phase.

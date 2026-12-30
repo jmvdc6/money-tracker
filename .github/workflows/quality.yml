@@ -16,6 +16,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -36,6 +38,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:unit
       - run: pnpm test:integration
+      - name: Start an isolated native stack
+        id: backend
+        run: pnpm local:start
+      - name: Verify database invariants and generated types
+        run: |
+          pnpm test:db
+          pnpm db:types:check
       - run: pnpm build
       - name: Chromium and visual checks on pull requests
         if: github.event_name == 'pull_request'
@@ -47,11 +56,6 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
           pnpm test:e2e
-      - name: Retain synthetic browser failures
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: browser-failures
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 3
+      - name: Stop local services
+        if: always() && steps.backend.outcome == 'success'
+        run: pnpm local:stop

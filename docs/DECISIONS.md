@@ -1,5 +1,12 @@
 # Decisions
 
+## 31 December 2026 · Identity and database
+
+- Pin Supabase CLI 3.8.0 and commit the separate service manifest `supabase.lock` for reproducible local stacks. Use PostgreSQL 17 and local Mailpit. Keep the experimental stack unlinked and restrict client configuration to loopback until a hosting review.
+- Keep sessions scoped to the tab by default. Support opt-in persistence. Separate the email [PKCE flow](https://supabase.com/docs/guides/auth/sessions/pkce-flow) so a password reset cannot open the workspace. This requires the latest email link and the original browser.
+- Expose one owner-filtered read model. Limit the Auth trigger to creating regional defaults and system accounts. Defer financial commands until their idempotency and reconciliation tests can ship together.
+- Seal each entry with an immutable line count to reject even balanced additions after posting. Revisit the 1,000-line limit and measure deferred checks before large imports.
+
 ## 30 December 2026 · Foundation
 
 | Decision                                                               | Reason                                                                                                                                                                        | Revisit                                                                                                                                    |
