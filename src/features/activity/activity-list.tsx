@@ -9,6 +9,7 @@ import {
   Plus,
   Search,
 } from 'lucide-react'
+import { PageHeading } from '@/components/ui/page-heading'
 import { Button } from '@/components/ui/button'
 import { dayLabel, parseAmount, type Wallet } from '@/features/accounts/model'
 import { Amount } from '@/components/ui/amount'
@@ -27,7 +28,7 @@ function Day({ date, rows }: { date: string; rows: Row[] }) {
           Wallet movement <Amount value={change} />
         </p>
       </header>
-      <ul className="divide-y rounded-panel border bg-card">
+      <ul className="ledger-list">
         {rows.map((row) => {
           const Icon = isMovement(row.kind)
             ? ArrowLeftRight
@@ -36,14 +37,11 @@ function Day({ date, rows }: { date: string; rows: Row[] }) {
               : ArrowDownLeft
           return (
             <li key={row.id}>
-              <Link
-                className="flex flex-wrap items-center gap-3 rounded-control px-4 py-3 hover:bg-muted"
-                to={'/transactions/' + row.id}
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-control bg-muted text-primary">
+              <Link className="ledger-row" to={'/transactions/' + row.id}>
+                <span className="row-icon">
                   <Icon size={19} aria-hidden />
                 </span>
-                <div className="min-w-0 flex-[1_1_10rem]">
+                <div className="min-w-0 flex-[1_1_8rem]">
                   <p className="font-semibold">{row.note || row.category || kindNames[row.kind]}</p>
                   <p className="text-sm text-muted-foreground">
                     {kindNames[row.kind]} · {row.walletName}
@@ -138,22 +136,21 @@ export function ActivityList({
   }
   return (
     <section>
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Activity</h1>
-        <Button asChild>
-          <Link to="/transactions/new">
-            <Plus aria-hidden />
-            Add transaction
-          </Link>
-        </Button>
-      </header>
-      <form
-        key={generation}
-        onSubmit={apply}
-        className="mb-5 grid gap-3 rounded-panel border bg-card p-4 md:p-5"
+      <PageHeading
+        actions={
+          <Button asChild>
+            <Link to="/transactions/new">
+              <Plus aria-hidden />
+              Add transaction
+            </Link>
+          </Button>
+        }
       >
+        Activity
+      </PageHeading>
+      <form key={generation} onSubmit={apply} className="panel mb-6 grid gap-2">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-[1_1_10rem]">
+          <div className="min-w-0 flex-[1_1_8rem]">
             <Field label="Search activity">
               <input
                 className={fieldClass}
@@ -169,7 +166,7 @@ export function ActivityList({
             Search
           </Button>
         </div>
-        <details className="group">
+        <details className="group border-t pt-1">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
             <ChevronDown
               size={16}
@@ -272,14 +269,14 @@ export function ActivityList({
       {activity.isPending ? (
         <p role="status">Loading activity…</p>
       ) : activity.isError ? (
-        <div role="alert" className="rounded-panel border bg-card p-4">
+        <div role="alert" className="panel">
           <p>{activity.error.message}</p>
           <Button className="mt-3" onClick={() => void activity.refetch()}>
             Retry
           </Button>
         </div>
       ) : groups.size === 0 ? (
-        <div className="rounded-panel bg-hero p-6">
+        <div className="panel">
           <h2 className="text-xl font-semibold">
             {active ? 'No matching activity' : 'No transactions yet'}
           </h2>

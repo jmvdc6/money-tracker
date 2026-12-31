@@ -1,5 +1,15 @@
 # Progress
 
+## 1 January 2027 · Phase 6.1 Premium UI/UX Redesign
+
+**Visual approval pending.** Phase 7 remains Budgets. Cloudflare Pages configuration and deployment require visual and explicit release approval.
+
+- Redesigned sign-in and recovery, Home, Accounts, Activity, classification, Settings and personal data export. Shared theme tokens cover typography, translucent navigation, forms, focus, dialog motion, and phone, tablet and desktop layouts.
+- The dashboard uses its existing ledger report for positions, monthly figures, category amounts and chart data. The chart adds signed scaling, exact day readouts, pointer and keyboard controls, and a masked state.
+- Review the synthetic [desktop dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-1440-light-chromium-linux.png), [phone chart](../tests/e2e/visual.spec.ts-snapshots/chart-390-dark-chromium-linux.png), [tablet account form](../tests/e2e/visual.spec.ts-snapshots/new-wallet-820-light-chromium-linux.png) and [all visual baselines](../tests/e2e/visual.spec.ts-snapshots).
+- The pinned frozen install, dependency audit, formatting, lint, strict TypeScript, 37 unit and integration tests, and production build passed. The disposable database passed ledger, RLS and generated-type checks. All 105 Chromium, Firefox and WebKit cases passed, including 33 visual cases comparing 48 baselines and checks at 320 px, landscape and 200% text.
+- The schema, RLS policies, posting logic, hosted services, package versions and runtime pins are unchanged. Review on physical devices and with assistive technology remains pending.
+
 ## 1 January 2027 · Phase 6 overview and MVP
 
 **Implemented and verified on the Money Tracker Free development project.** The dedicated Liquid Glass-inspired redesign follows MVP verification and precedes release.

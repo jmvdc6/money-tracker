@@ -9,15 +9,20 @@ test.beforeAll(async () => {
 
 for (const [width, height, colorScheme] of [
   [390, 844, 'light'],
+  [390, 844, 'dark'],
   [820, 1180, 'dark'],
+  [820, 1180, 'light'],
   [1440, 900, 'light'],
+  [1440, 900, 'dark'],
 ] as const) {
-  test('overview ' + width, async ({ page }) => {
+  test('overview ' + width + ' ' + colorScheme, async ({ page }) => {
     const user = await confirmedUser()
     await overviewFixture(user)
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ colorScheme })
     await login(page, user.account)
+    await page.clock.setFixedTime(new Date('2026-12-30T02:00:00Z'))
+    await page.goto('/home')
     await chooseJanuary(page)
     await expect(page.getByTestId('available-balance')).toHaveText('₱1,380.00')
     await page.mouse.move(0, 0)
@@ -28,6 +33,14 @@ for (const [width, height, colorScheme] of [
       animations: 'disabled',
       maxDiffPixelRatio: 0.001,
     })
+    if (width === 390) {
+      const chart = page.getByRole('region', { name: 'Daily totals' })
+      await chart.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+      await expect(chart).toHaveScreenshot('chart-' + width + '-' + colorScheme + '.png', {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      })
+    }
   })
 }
 
@@ -185,5 +198,71 @@ for (const [width, height, colorScheme] of [
       animations: 'disabled',
       maxDiffPixelRatio: 0.001,
     })
+  })
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [820, 1180],
+  [1440, 900],
+] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test('settings and data download ' + width + ' ' + colorScheme, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.emulateMedia({ colorScheme })
+      await login(page, account)
+      await page.goto('/settings/appearance')
+      await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+      await page.addStyleTag({
+        content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+      })
+      await expect(page).toHaveScreenshot('settings-' + width + '-' + colorScheme + '.png', {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      })
+      await page.getByRole('link', { name: 'Download personal data' }).click()
+      await page.getByRole('button', { name: 'Download JSON' }).click()
+      await expect(page.getByRole('dialog', { name: 'Download personal data?' })).toBeVisible()
+      if (width !== 820) {
+        await expect(page).toHaveScreenshot('data-dialog-' + width + '-' + colorScheme + '.png', {
+          animations: 'disabled',
+          maxDiffPixelRatio: 0.001,
+        })
+      }
+    })
+  }
+}
+
+for (const [width, height, colorScheme] of [
+  [390, 844, 'dark'],
+  [820, 1180, 'light'],
+  [1440, 900, 'dark'],
+] as const) {
+  test('forms and details ' + width, async ({ page }) => {
+    const user = await confirmedUser()
+    const { bank, expense } = await overviewFixture(user)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await login(page, user.account)
+    await page.clock.setFixedTime(new Date('2026-12-30T02:00:00Z'))
+    for (const [name, path] of [
+      ['wallet-detail', '/accounts/' + bank],
+      ['new-wallet', '/accounts/new'],
+      ['entry-detail', '/transactions/' + expense],
+      ['edit-entry', '/transactions/' + expense + '/edit'],
+    ] as const) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await page.addStyleTag({
+        content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+      })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      await expect(page).toHaveScreenshot(name + '-' + width + '-' + colorScheme + '.png', {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      })
+    }
   })
 }

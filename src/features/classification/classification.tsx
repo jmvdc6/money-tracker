@@ -17,6 +17,7 @@ import {
   Wallet,
   BriefcaseBusiness,
 } from 'lucide-react'
+import { PageHeading } from '@/components/ui/page-heading'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
@@ -34,9 +35,6 @@ const glyphs = {
   gift: Gift,
   money: Wallet,
 }
-const chip = 'inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold'
-const selection = (active: boolean) =>
-  cn(chip, active ? 'bg-muted text-primary' : 'text-muted-foreground hover:bg-muted')
 
 function LabelRow({
   label,
@@ -56,13 +54,8 @@ function LabelRow({
   const Symbol = label.icon ? glyphs[label.icon] : label.kind === 'tag' ? Tag : Folder
   const count = BigInt(label.usage)
   return (
-    <li
-      className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 sm:px-4',
-        nested && 'ml-4 border-l sm:ml-8',
-      )}
-    >
-      <div className="grid size-10 shrink-0 place-items-center rounded-control bg-muted text-primary">
+    <li className={cn('ledger-row', nested && 'ml-4 border-l sm:ml-8')}>
+      <div className="row-icon">
         <Symbol size={19} aria-hidden />
       </div>
       <div className="min-w-0 flex-[1_1_7rem]">
@@ -84,9 +77,11 @@ function LabelRow({
           </Button>
         )}
         {!label.archived && (
-          <Link className={selection(false)} to={editTo} aria-label={'Edit ' + label.name}>
-            Edit
-          </Link>
+          <Button asChild variant="ghost">
+            <Link to={editTo} aria-label={'Edit ' + label.name}>
+              Edit
+            </Link>
+          </Button>
         )}
         <Button
           variant="ghost"
@@ -195,25 +190,24 @@ function Labels({
         <ArrowLeft size={18} aria-hidden />
         Settings
       </Link>
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{tags ? 'Tags' : 'Categories'}</h1>
-        <Button disabled={busy} onClick={() => addChild(null)}>
-          <Plus aria-hidden />
-          {tags ? 'Add tag' : 'Add category'}
-        </Button>
-      </header>
+      <PageHeading
+        actions={
+          <Button disabled={busy} onClick={() => addChild(null)}>
+            <Plus aria-hidden />
+            {tags ? 'Add tag' : 'Add category'}
+          </Button>
+        }
+      >
+        {tags ? 'Tags' : 'Categories'}
+      </PageHeading>
 
       {!tags && (
-        <div
-          className="mb-4 flex w-fit rounded-control border bg-card p-1"
-          aria-label="Category kind"
-          role="group"
-        >
+        <div className="segmented mb-4" aria-label="Category kind" role="group">
           {(['expense', 'income'] as const).map((item) => (
             <button
               key={item}
               type="button"
-              className={selection(tab === item)}
+              className="segment"
               aria-pressed={tab === item}
               onClick={() => {
                 setTab(item)
@@ -227,7 +221,7 @@ function Labels({
         </div>
       )}
       {(draft || newRoute) && (
-        <section ref={quickForm} className="mb-5 rounded-panel border bg-card p-4 sm:p-5">
+        <section ref={quickForm} className="panel mb-5">
           <h2 className="mb-3 text-lg font-semibold">
             {draft?.parentId ? 'New subcategory' : tags ? 'New tag' : 'New category'}
           </h2>
@@ -248,26 +242,22 @@ function Labels({
       <div className="my-4 flex flex-wrap items-end justify-between gap-3">
         <label className="min-w-0 flex-[1_1_12rem]">
           <span className="font-medium">Search {tags ? 'tags' : 'categories'}</span>
-          <span className="mt-1.5 flex min-h-11 items-center gap-2 rounded-control border bg-card px-3">
+          <span className="field-input mt-1.5 flex items-center gap-2 py-0">
             <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden />
             <input
-              className="min-w-0 flex-1 bg-transparent py-2"
+              className="min-w-0 flex-1 rounded-control bg-transparent py-2"
               type="search"
               value={word}
               onChange={(e) => setWord(e.target.value)}
             />
           </span>
         </label>
-        <div
-          className="flex rounded-control border bg-card p-1"
-          aria-label="Label status"
-          role="group"
-        >
+        <div className="segmented" aria-label="Label status" role="group">
           {[false, true].map((value) => (
             <button
               key={String(value)}
               type="button"
-              className={selection(archived === value)}
+              className="segment"
               aria-pressed={archived === value}
               onClick={() => setArchived(value)}
             >
@@ -278,10 +268,7 @@ function Labels({
       </div>
 
       {visible.length ? (
-        <ul
-          aria-label={tags ? 'Tags' : 'Categories'}
-          className="divide-y rounded-panel border bg-card"
-        >
+        <ul aria-label={tags ? 'Tags' : 'Categories'} className="ledger-list">
           {visible.map((label) => (
             <LabelRow
               key={label.id}
@@ -295,7 +282,7 @@ function Labels({
           ))}
         </ul>
       ) : (
-        <div className="rounded-panel bg-hero p-6">
+        <div className="panel">
           <p role="status" className="font-medium">
             {word
               ? 'No matching labels.'

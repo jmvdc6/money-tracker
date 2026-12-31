@@ -16,8 +16,7 @@ import {
   type Kind,
 } from './model'
 
-const control =
-  'mt-1.5 block w-full min-w-0 rounded-control border border-muted-foreground/60 bg-card p-3 text-base font-normal'
+const control = 'field-input mt-1.5'
 const validName = z
   .string()
   .trim()
@@ -116,13 +115,13 @@ export function AccountForm({
   const returnTo = wallet ? '/accounts/' + wallet.id : '/accounts'
   const group = defaultGroup(fields.kind, liability)
   return (
-    <section className="mx-auto max-w-xl">
+    <section className="@container max-w-2xl">
       <Link className="auth-link" to={returnTo}>
         ← {wallet?.name ?? 'Accounts'}
       </Link>
-      <h1 className="mb-5 text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="page-title mb-5">{title}</h1>
       <form
-        className="grid gap-5 rounded-panel border bg-card p-5 md:p-7"
+        className="panel form-panel"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()

@@ -12,8 +12,7 @@ import {
   type LabelCommand,
 } from './model'
 
-const control =
-  'block min-h-11 w-full min-w-0 rounded-control border border-muted-foreground/60 bg-card px-3 py-2 font-normal'
+const control = 'field-input'
 export function LabelForm({
   kind,
   labels,

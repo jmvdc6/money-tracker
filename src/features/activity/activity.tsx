@@ -103,7 +103,7 @@ function Screen({
     if (masked && (action === 'edit' || action === 'refund'))
       return (
         <section>
-          <h1 className="text-2xl font-semibold">Amounts are masked</h1>
+          <h1 className="page-title">Amounts are masked</h1>
           <p className="mt-2 text-muted-foreground">This form includes saved amounts.</p>
           <Button className="mt-4" onClick={() => setMasked(false)}>
             Show amounts
@@ -161,7 +161,7 @@ function Screen({
 function Unavailable({ retry }: { retry?: () => void }) {
   return (
     <section>
-      <h1 className="text-2xl font-semibold">Activity unavailable</h1>
+      <h1 className="page-title">Activity unavailable</h1>
       <p className="mt-2 text-muted-foreground">
         Check the connection or choose another transaction.
       </p>

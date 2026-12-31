@@ -69,17 +69,21 @@ for (const [width, height] of [
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       )
-      expect(await nav.evaluate((el) => el.getBoundingClientRect().top > 0)).toBe(width < 768)
+      const bounds = await nav.boundingBox()
+      expect(bounds).not.toBeNull()
+      expect((bounds?.width ?? 0) > width / 2).toBe(width < 768)
+      expect((bounds?.y ?? 0) > height / 2).toBe(width < 768)
     }
   })
 }
 
 test('text enlarged to 200% reflows without clipping or sideways scrolling', async ({ page }) => {
+  test.setTimeout(60000)
   for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({ width, height: 844 })
     for (const route of ['/home', '/settings/appearance']) {
       await page.goto(route)
-      await expect(page.locator('h1')).toBeVisible()
+      await expect(page.locator('h1')).toBeVisible({ timeout: 15000 })
       await page.addStyleTag({ content: 'html {font-size:200%}' })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,

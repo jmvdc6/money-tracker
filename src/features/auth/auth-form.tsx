@@ -7,7 +7,7 @@ import type { Identity } from './service'
 import { describeFailure, emailSchema, passwordSchema } from './validation'
 
 const copy = {
-  'sign-in': ['Welcome back', 'Sign in to your workspace.', 'Sign in'],
+  'sign-in': ['Welcome back', '', 'Sign in'],
   register: ['Create an account', 'We’ll send a link to confirm your email.', 'Create account'],
   'forgot-password': [
     'Forgot password?',
@@ -22,8 +22,7 @@ const copy = {
 } as const
 type Mode = keyof typeof copy
 
-const input =
-  'mt-1.5 w-full rounded-control border border-muted-foreground/60 bg-card px-3.5 py-3 text-base'
+const input = 'field-input mt-1.5'
 export function AuthForm({
   identity,
   mode,
@@ -73,10 +72,10 @@ export function AuthForm({
   })
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-2 text-muted-foreground">{summary}</p>
+      <h1 className="page-title">{title}</h1>
+      {summary && <p className="mt-2 text-muted-foreground">{summary}</p>}
       <form
-        className="mt-7 grid gap-5"
+        className="mt-6 grid gap-4"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -132,7 +131,7 @@ export function AuthForm({
                   <Button
                     variant="ghost"
                     type="button"
-                    className="absolute right-1 bottom-1"
+                    className="absolute right-0.5 bottom-0"
                     aria-label={visible ? 'Hide password' : 'Show password'}
                     onClick={() => setVisible(!visible)}
                   >

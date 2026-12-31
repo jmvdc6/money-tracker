@@ -63,17 +63,17 @@ export function ActivityDetail({
         <ArrowLeft size={18} aria-hidden />
         {historyOnly ? 'Transaction' : 'Activity'}
       </Link>
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">
+      <h1 className="page-title mb-5">
         {historyOnly ? 'Revision history' : kindNames[detail.kind]}
       </h1>
       {!historyOnly && (
         <>
-          <div className="rounded-panel bg-hero p-5 sm:p-7">
+          <div className="balance-surface p-[var(--panel-padding)]">
             <p className="text-sm font-medium">
               {detail.voided ? 'Voided · ' : ''}
               {dayLabel(detail.current.date)}
             </p>
-            <p className="mt-2 text-4xl font-semibold">
+            <p className="balance-number mt-2">
               <Amount value={data.amount} />
             </p>
             <p className="mt-2">
@@ -94,11 +94,11 @@ export function ActivityDetail({
               </Button>
             )}
             {!detail.voided && credit && (
-              <Button asChild variant="ghost" className="border px-3">
+              <Button asChild variant="outline">
                 <Link to={path + '/refund'}>Refund or reimburse</Link>
               </Button>
             )}
-            <Button asChild variant="ghost" className="border px-3">
+            <Button asChild variant="outline">
               <Link to={path + '/history'}>View history</Link>
             </Button>
             {!blocked && (
@@ -109,9 +109,7 @@ export function ActivityDetail({
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button variant="ghost" className="border px-3">
-                    {verb} transaction
-                  </Button>
+                  <Button variant="outline">{verb} transaction</Button>
                 </DialogTrigger>
                 <DialogContent
                   title={verb + ' this transaction?'}
@@ -145,6 +143,7 @@ export function ActivityDetail({
                         </Button>
                       </DialogClose>
                       <Button
+                        variant={detail.voided ? 'default' : 'danger'}
                         disabled={pending}
                         onClick={() =>
                           save({
@@ -167,15 +166,15 @@ export function ActivityDetail({
               Resolve active refunds or reimbursements before editing or voiding this transaction.
             </p>
           )}
-          <div className="grid gap-5">
+          <div className="grid gap-4 @min-[38rem]:grid-cols-2">
             {(detail.current.categories.length > 0 || detail.current.tags.length > 0) && (
-              <section className="rounded-panel border bg-card p-4 sm:p-5">
+              <section className="panel">
                 <h2 className="mb-2 text-lg font-semibold">Classification</h2>
                 <LineSummary entry={detail.current} />
               </section>
             )}
             {(detail.refunds.length > 0 || detail.originId) && (
-              <section className="rounded-panel border bg-card p-4 sm:p-5">
+              <section className="panel">
                 <h2 className="mb-2 text-lg font-semibold">Linked activity</h2>
                 {detail.originId && (
                   <Link className="auth-link" to={'/transactions/' + detail.originId}>
@@ -205,7 +204,7 @@ export function ActivityDetail({
       {historyOnly && (
         <ol className="grid gap-4">
           {detail.history.map((entry) => (
-            <li className="rounded-panel border bg-card p-4 sm:p-5" key={entry.entryId}>
+            <li className="panel" key={entry.entryId}>
               <div className="flex flex-wrap justify-between gap-2 font-semibold">
                 <h2>
                   {entry.reversal

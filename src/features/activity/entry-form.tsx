@@ -30,8 +30,7 @@ import {
   type Draft,
 } from './model'
 
-export const fieldClass =
-  'min-h-11 w-full min-w-0 rounded-control border border-muted-foreground/60 bg-card px-3 py-2 font-normal'
+export const fieldClass = 'field-input'
 export function Field({
   label,
   children,
@@ -176,14 +175,14 @@ export function EntryForm({
     }
   }
   return (
-    <section className="max-w-2xl">
+    <section className="@container max-w-2xl">
       <Link to={back} className="auth-link gap-2">
         <ArrowLeft size={18} aria-hidden />
         {detail || origin ? 'Transaction' : 'Activity'}
       </Link>
-      <h1 className="mb-5 text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="page-title mb-5">{title}</h1>
       <form
-        className="grid gap-5 rounded-panel border bg-card p-4 sm:p-7"
+        className="panel form-panel"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()

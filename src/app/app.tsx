@@ -5,8 +5,20 @@ import type { ActivityStore } from '@/features/activity/store'
 import type { OverviewStore } from '@/features/overview/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet, ReceiptText } from 'lucide-react'
+import {
+  House,
+  Settings2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Wallet,
+  ReceiptText,
+  ChevronRight,
+  LogOut,
+  Shapes,
+  Tags,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeading } from '@/components/ui/page-heading'
 import { OverviewHome } from '@/features/overview/overview'
 import { Appearance } from '@/features/settings/appearance'
 import { AccountSettings } from '@/features/settings/account-settings'
@@ -27,16 +39,18 @@ function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
   const control = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
   return (
-    <nav aria-label="Main" className="navigation">
+    <nav aria-label="Main" className="navigation glass">
       <Link
-        className="nav-brand mb-10 hidden w-full items-center justify-center gap-2.5 font-semibold tracking-tight md:flex lg:justify-start lg:px-5"
+        className="nav-brand mb-7 hidden w-full items-center justify-center gap-2.5 font-semibold tracking-tight md:flex lg:justify-start lg:px-2.5"
         to="/home"
         aria-label="Money Tracker home"
       >
-        <img src="/mark.svg" alt="" width="36" height="36" />
-        <span className="nav-label hidden text-lg lg:inline">Money Tracker</span>
+        <img src="/mark.svg" alt="" width="33" height="33" />
+        <span className="nav-label hidden text-base whitespace-nowrap lg:inline">
+          Money Tracker
+        </span>
       </Link>
-      <div className="flex w-full justify-around gap-2 px-3 md:flex-col md:justify-start md:px-2 lg:px-3">
+      <div className="nav-items">
         {items.map(({ to, icon: ItemIcon, label }) => (
           <NavLink
             key={to}
@@ -45,7 +59,7 @@ function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
             title={label}
             className={({ isActive }) =>
               cn(
-                'nav-item flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-control py-2 text-xs font-medium transition-colors md:flex-none md:py-3 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base',
+                'nav-item flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-2 text-xs font-medium transition-colors md:py-3 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm',
                 isActive
                   ? 'bg-muted font-semibold text-primary'
                   : 'text-muted-foreground hover:bg-background hover:text-foreground',
@@ -59,7 +73,7 @@ function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
       </div>
       <Button
         variant="ghost"
-        className="nav-item mt-auto hidden w-[calc(100%-1.5rem)] justify-start gap-3 px-4 lg:flex"
+        className="nav-item mt-auto hidden w-full justify-start gap-3 px-3 lg:flex"
         onClick={onToggle}
         aria-label={control}
         title={control}
@@ -105,12 +119,7 @@ export function App({
       </a>
       <div className="layout" data-collapsed={collapsed}>
         <Navigation collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
-        <main
-          id="main"
-          ref={main}
-          tabIndex={-1}
-          className="@container mx-auto w-full max-w-[1280px] px-4 py-6 focus:outline-none md:px-6 md:py-9 lg:px-8 xl:px-14 xl:py-12"
-        >
+        <main id="main" ref={main} tabIndex={-1} className="workspace">
           <Routes>
             <Route
               path="/transactions/*"
@@ -151,22 +160,44 @@ export function App({
               path="/settings/appearance"
               element={
                 <>
-                  <Appearance />
-                  <AccountSettings profile={profile} />
-                  <section className="mt-8 max-w-2xl">
-                    <h2 className="mb-3 text-xl font-semibold">Classification</h2>
-                    <div className="flex flex-wrap gap-4">
-                      <Button asChild variant="ghost" className="border bg-card px-4">
-                        <Link to="/settings/categories">Categories</Link>
-                      </Button>
-                      <Button asChild variant="ghost" className="border bg-card px-4">
-                        <Link to="/settings/tags">Tags</Link>
-                      </Button>
+                  <PageHeading>Settings</PageHeading>
+                  <div className="page-stack">
+                    <Appearance />
+                    <div className="grid items-start gap-5 @min-[45rem]:grid-cols-2">
+                      <AccountSettings profile={profile} />
+                      <section className="panel" aria-labelledby="classification">
+                        <h2 id="classification" className="section-title mb-3">
+                          Classification
+                        </h2>
+                        <div className="divide-y">
+                          {(
+                            [
+                              [Shapes, 'Categories', '/settings/categories'],
+                              [Tags, 'Tags', '/settings/tags'],
+                            ] as const
+                          ).map(([Icon, label, to]) => (
+                            <Link
+                              key={to}
+                              to={to}
+                              className="flex min-h-11 items-center gap-3 rounded-control py-2 text-sm font-semibold hover:text-primary"
+                            >
+                              <Icon className="shrink-0 text-primary" size={18} aria-hidden />
+                              <span className="grow">{label}</span>
+                              <ChevronRight
+                                className="shrink-0 text-muted-foreground"
+                                size={16}
+                                aria-hidden
+                              />
+                            </Link>
+                          ))}
+                        </div>
+                      </section>
                     </div>
-                  </section>
-                  <Button className="mt-8" onClick={onSignOut}>
-                    Sign out
-                  </Button>
+                    <Button className="w-fit" variant="outline" onClick={onSignOut}>
+                      <LogOut aria-hidden />
+                      Sign out
+                    </Button>
+                  </div>
                 </>
               }
             />
@@ -174,7 +205,7 @@ export function App({
               path="*"
               element={
                 <>
-                  <h1 className="mb-6 text-2xl font-semibold">Page unavailable</h1>
+                  <PageHeading>Page unavailable</PageHeading>
                   <Button asChild>
                     <Link to="/home">Return home</Link>
                   </Button>

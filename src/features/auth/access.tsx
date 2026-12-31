@@ -8,20 +8,12 @@ const AuthForm = lazy(() => import('./auth-form').then((m) => ({ default: m.Auth
 
 export function Frame({ children }: { children: ReactNode }) {
   return (
-    <main
-      tabIndex={-1}
-      className="focus:outline-none mx-auto flex min-h-dvh max-w-[68rem] flex-col justify-center gap-8 px-5 py-[max(2rem,env(safe-area-inset-top),env(safe-area-inset-bottom))] lg:flex-row lg:items-center lg:gap-16 lg:px-10"
-    >
-      <div className="hidden w-1/2 rounded-3xl bg-hero py-16 lg:block">
-        <img width="500" height="320" className="mx-auto w-full" src="/wallet.svg" alt="" />
+    <main tabIndex={-1} className="auth-shell">
+      <div className="mb-5 flex items-center justify-center gap-2.5 text-base font-semibold tracking-tight">
+        <img src="/mark.svg" width="36" height="36" alt="" />
+        Money Tracker
       </div>
-      <div className="mx-auto w-full max-w-[25rem]">
-        <div className="mb-9 flex items-center gap-3 text-lg font-semibold tracking-tight">
-          <img src="/mark.svg" width="40" height="40" alt="" />
-          Money Tracker
-        </div>
-        {children}
-      </div>
+      <div className="auth-frame glass">{children}</div>
     </main>
   )
 }
@@ -51,7 +43,7 @@ function Verify({ identity, email, reset }: { identity: Identity; email: string;
   }
   return (
     <>
-      <h1 className="text-3xl font-semibold">Check your email</h1>
+      <h1 className="page-title">Check your email</h1>
       <p className="my-4">
         {reset
           ? 'If an account matches, you’ll receive a password reset link.'
@@ -119,7 +111,7 @@ export function Access({ identity, expired }: { identity: Identity; expired: boo
           <p role="status">Checking your link…</p>
         ) : (
           <>
-            <h1 className="text-2xl font-semibold">This link is unavailable</h1>
+            <h1 className="page-title">This link is unavailable</h1>
             <p className="my-4">
               It may have expired or already been used. Open the latest link in the browser where
               you requested it.

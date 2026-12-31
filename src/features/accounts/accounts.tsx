@@ -15,6 +15,7 @@ import {
   WalletCards,
   Clock3,
 } from 'lucide-react'
+import { PageHeading } from '@/components/ui/page-heading'
 import { Button } from '@/components/ui/button'
 import { Amount } from '@/components/ui/amount'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
@@ -46,7 +47,7 @@ const icons = {
 function WalletIcon({ item }: { item: Wallet }) {
   const Icon = icons[item.kind]
   return (
-    <div className="grid size-11 shrink-0 place-items-center rounded-control bg-muted text-primary">
+    <div className="row-icon">
       <Icon size={22} aria-hidden />
     </div>
   )
@@ -75,24 +76,24 @@ function List({ items, archived }: { items: Wallet[]; archived: boolean }) {
   }
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Accounts</h1>
-        <Button asChild>
-          <Link to="/accounts/new">
-            <Plus aria-hidden />
-            Add account
-          </Link>
-        </Button>
-      </header>
-      <nav
-        aria-label="Account status"
-        className="mb-6 inline-flex rounded-control border bg-card p-1"
+      <PageHeading
+        actions={
+          <Button asChild>
+            <Link to="/accounts/new">
+              <Plus aria-hidden />
+              Add account
+            </Link>
+          </Button>
+        }
       >
+        Accounts
+      </PageHeading>
+      <nav aria-label="Account status" className="segmented mb-5">
         {['Active', 'Archived'].map((tab, i) => (
           <Link
             key={tab}
             className={cn(
-              'flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold',
+              'segment',
               archived === !!i ? 'bg-muted text-primary' : 'text-muted-foreground',
             )}
             aria-current={archived === !!i ? 'page' : undefined}
@@ -103,20 +104,18 @@ function List({ items, archived }: { items: Wallet[]; archived: boolean }) {
         ))}
       </nav>
       {groups.size === 0 ? (
-        <section className="flex flex-col items-center rounded-panel bg-hero px-5 py-12 text-center">
-          {archived ? (
-            <Archive size={48} className="mb-5 text-primary" aria-hidden />
-          ) : (
-            <img src="/wallet.svg" alt="" width={230} height={147} />
-          )}
-          <h2 className="text-2xl font-semibold">
+        <section className="panel grid justify-items-start gap-3">
+          <span className="row-icon">
+            {archived ? <Archive size={20} aria-hidden /> : <WalletCards size={20} aria-hidden />}
+          </span>
+          <h2 className="section-title">
             {archived
               ? 'No archived accounts'
               : items.length
                 ? 'No active accounts'
                 : 'Where do you keep your money?'}
           </h2>
-          <p className="mt-2 max-w-md text-muted-foreground">
+          <p className="max-w-md text-sm text-muted-foreground">
             {archived
               ? 'Zero-balance accounts can be archived and restored later.'
               : 'Start with cash, a bank account or a card. Your opening balance won’t count as income.'}
@@ -128,14 +127,10 @@ function List({ items, archived }: { items: Wallet[]; archived: boolean }) {
             .sort(([a], [b]) => position(a) - position(b) || a.localeCompare(b))
             .map(([group, rows]) => (
               <section key={group}>
-                <h2 className="mb-2 text-lg font-semibold">{group}</h2>
-                <div className="divide-y rounded-panel border bg-card">
+                <h2 className="section-title mb-2">{group}</h2>
+                <div className="ledger-list">
                   {rows.map((w) => (
-                    <Link
-                      key={w.id}
-                      to={'/accounts/' + w.id}
-                      className="flex flex-wrap items-center gap-2 px-3 py-4 first:rounded-t-panel last:rounded-b-panel hover:bg-muted md:gap-3 md:px-4"
-                    >
+                    <Link key={w.id} to={'/accounts/' + w.id} className="ledger-row">
                       <WalletIcon item={w} />
                       <div className="min-w-0 flex-[1_1_7rem]">
                         <h3 className="font-semibold">{w.name}</h3>
@@ -175,15 +170,15 @@ function History({ items }: { items: HistoryItem[] }) {
     [to, setTo] = useState('')
   const dates = items.filter((item) => (!from || item.date >= from) && (!to || item.date <= to))
   return (
-    <section className="min-w-0 rounded-panel border bg-card p-5">
-      <h2 className="text-xl font-semibold">Balance history</h2>
+    <section className="panel">
+      <h2 className="section-title">Balance history</h2>
       <div className="my-4 flex flex-wrap gap-3 text-sm">
         {(['From', 'Through'] as const).map((label) => (
           <label key={label} className="min-w-0 flex-1 basis-36">
             {label}
             <input
               type="date"
-              className="mt-1 block min-h-11 w-full min-w-0 rounded-control border bg-card px-2 text-base"
+              className="field-input mt-1"
               max={today()}
               value={label === 'From' ? from : to}
               onChange={(e) => (label === 'From' ? setFrom : setTo)(e.target.value)}
@@ -270,7 +265,7 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
   if (!w || extra || (action && action !== 'history'))
     return (
       <>
-        <h1 className="text-2xl font-semibold">Account unavailable</h1>
+        <h1 className="section-title">Account unavailable</h1>
         <Link className="auth-link" to="/accounts">
           Back to accounts
         </Link>
@@ -286,7 +281,7 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
       </Link>
       <div className="grid items-start gap-6 @min-[50rem]:grid-cols-[2fr_3fr]">
         <section className="min-w-0">
-          <div className="rounded-panel bg-hero p-6">
+          <div className="balance-surface p-[var(--panel-padding)]">
             <div className="flex items-center gap-3">
               <WalletIcon item={w} />
               <div>
@@ -294,10 +289,10 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
                   {w.customType ?? kinds[w.kind]}
                   {w.archived ? ' · Archived' : ''}
                 </p>
-                <h1 className="text-2xl font-semibold">{w.name}</h1>
+                <h1 className="section-title">{w.name}</h1>
               </div>
             </div>
-            <p className="mt-6 text-3xl font-semibold tracking-tight">
+            <p className="balance-number mt-5">
               <Amount value={w.balance} />
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{breakdown(w)}</p>
@@ -380,7 +375,7 @@ export default function Accounts({ owner, store }: { owner: string; store: Walle
   if (accounts.isError)
     return (
       <>
-        <h1 className="text-2xl font-semibold">Couldn’t load accounts</h1>
+        <h1 className="section-title">Couldn’t load accounts</h1>
         <Button className="mt-4" onClick={() => void accounts.refetch()}>
           Retry
         </Button>

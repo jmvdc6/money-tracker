@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { Profile } from '@/features/auth/service'
 import { Link } from 'react-router'
-import { ArrowUpRight, Banknote, CalendarDays, ChevronRight, Clock3, SunMoon } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Banknote,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  SunMoon,
+  Plus,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeading } from '@/components/ui/page-heading'
 import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog'
 import { labels, usePreferences } from '@/features/settings/preferences'
 
@@ -58,72 +67,73 @@ export function Home({ profile, showOverview }: { profile: Profile; showOverview
   const mode = usePreferences((state) => state.mode)
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-2 md:mb-8">
-        <h1 className="text-[1.625rem] leading-8 font-semibold tracking-tight">Home</h1>
-        <Today />
-      </header>
-      <section className="relative isolate flex flex-col overflow-hidden rounded-panel bg-hero @min-[36rem]:min-h-72 @min-[36rem]:flex-row @min-[36rem]:items-center @min-[46rem]:min-h-80">
-        <div className="z-10 p-6 @max-[14rem]:p-3 pb-0 @min-[36rem]:w-[57%] @min-[36rem]:p-8 @min-[54rem]:p-12">
-          <h2 className="text-[min(1.75rem,20cqi)] leading-[1.12] font-semibold tracking-[-.035em] @min-[36rem]:text-[2rem] @min-[54rem]:text-[2.625rem]">
-            Welcome to
-            <br />
-            Money Tracker
+      <PageHeading actions={<Today />}>Home</PageHeading>
+      <div className="page-stack @min-[48rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="balance-surface grid content-center gap-4 p-[var(--panel-padding)] sm:min-h-56">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Welcome to Money Tracker
           </h2>
-          <p className="mt-3 mb-5 max-w-80 text-base text-muted-foreground xl:mb-7">
-            Your personal space for everyday finances.
+          <p className="max-w-96 text-sm text-muted-foreground">
+            Add a wallet to start tracking your balances and activity.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild>
-              <Link to="/accounts/new">Add wallet</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild className="bg-white text-[#19372e] hover:bg-white/90">
+              <Link to="/accounts/new">
+                <Plus aria-hidden />
+                Add wallet
+              </Link>
             </Button>
-            <About />
+            {showOverview && (
+              <Button
+                className="text-white hover:bg-white/10 hover:text-white"
+                variant="ghost"
+                onClick={showOverview}
+              >
+                View overview
+              </Button>
+            )}
           </div>
-        </div>
-        <img
-          className="mt-0 h-40 w-full object-contain object-center @min-[36rem]:object-right-bottom min-[375px]:h-44 @min-[36rem]:absolute @min-[36rem]:right-0 @min-[36rem]:bottom-0 @min-[36rem]:mt-0 @min-[36rem]:h-full @min-[36rem]:w-[50%]"
-          src="/wallet.svg"
-          alt=""
-        />
-      </section>
-      <h2 className="mt-8 mb-4 text-xl font-semibold tracking-tight md:mt-10">Your workspace</h2>
-      <div className="divide-y rounded-panel bg-card px-4 md:px-6">
-        <Link
-          aria-label={`Appearance, ${labels[mode]}`}
-          to="/settings/appearance"
-          className="flex min-h-18 flex-wrap items-center gap-3 py-4 hover:text-primary"
-        >
-          <SunMoon className="text-primary" size={21} aria-hidden />
-          <span className="font-medium">Appearance</span>
-          <span className="ml-auto flex items-center gap-2 text-muted-foreground">
-            {labels[mode]}
-            <ChevronRight size={18} aria-hidden />
-          </span>
-        </Link>
-        <dl className="divide-y">
-          {(
-            [
-              [Banknote, 'Currency', 'Philippine peso (' + profile.currency + ')'],
-              [Clock3, 'Time zone', profile.time_zone],
-            ] as const
-          ).map(([Icon, label, value]) => (
-            <div
-              key={label}
-              className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4"
+        </section>
+        <section className="panel">
+          <h2 className="section-title">Your workspace</h2>
+          <div className="mt-2 divide-y">
+            <Link
+              aria-label={`Appearance, ${labels[mode]}`}
+              to="/settings/appearance"
+              className="flex min-h-12 flex-wrap items-center gap-3 py-2.5 hover:text-primary"
             >
-              <dt className="flex items-center gap-3 font-medium">
-                <Icon className="text-primary" size={21} aria-hidden />
-                {label}
-              </dt>
-              <dd className="ml-auto text-muted-foreground">{value}</dd>
-            </div>
-          ))}
-        </dl>
+              <SunMoon className="text-primary" size={21} aria-hidden />
+              <span className="font-medium">Appearance</span>
+              <span className="ml-auto flex items-center gap-2 text-muted-foreground">
+                {labels[mode]}
+                <ChevronRight size={18} aria-hidden />
+              </span>
+            </Link>
+            <dl className="divide-y">
+              {(
+                [
+                  [Banknote, 'Currency', 'Philippine peso (' + profile.currency + ')'],
+                  [Clock3, 'Time zone', profile.time_zone],
+                ] as const
+              ).map(([Icon, label, value]) => (
+                <div
+                  key={label}
+                  className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5"
+                >
+                  <dt className="flex items-center gap-3 font-medium">
+                    <Icon className="text-primary" size={21} aria-hidden />
+                    {label}
+                  </dt>
+                  <dd className="ml-auto text-muted-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
       </div>
-      {showOverview && (
-        <Button className="mt-4 px-3" variant="ghost" onClick={showOverview}>
-          View overview
-        </Button>
-      )}
+      <div className="mt-3">
+        <About />
+      </div>
     </>
   )
 }

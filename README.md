@@ -4,9 +4,11 @@ A mobile-first personal finance tracker for manual entry. Open Accounts to set u
 
 [Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Activity on phone](tests/e2e/visual.spec.ts-snapshots/activity-390-light-chromium-linux.png)
 
+Phase 6.1 introduces the shared [design system](docs/DESIGN_SYSTEM.md). Review the responsive light and dark [screen captures](tests/e2e/visual.spec.ts-snapshots). [Phase 7 remains Budgets](docs/ROADMAP.md).
+
 ## Hosted development on this Mac
 
-Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits for the dedicated Liquid Glass-inspired redesign and release approval.
+Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits for visual approval of Phase 6.1 and explicit release approval.
 
 ### Try the account workflow
 

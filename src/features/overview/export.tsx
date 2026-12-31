@@ -48,8 +48,8 @@ export default function PersonalExport({ store }: { store: OverviewStore }) {
         <ArrowLeft size={18} aria-hidden />
         Settings
       </Link>
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Your data</h1>
-      <div className="rounded-panel border bg-card p-5 sm:p-7">
+      <h1 className="page-title mb-5">Your data</h1>
+      <div className="panel">
         <h2 className="text-xl font-semibold">Personal data download</h2>
         <p className="mt-2 text-muted-foreground">
           Download your profile, wallets, labels and journal history as a JSON file. Amounts are

@@ -102,3 +102,41 @@ test('overview and export are owner-only and a past month leaves today balances 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })
+
+test('the signed chart supports keyboard, hover and masking without exposing its points', async ({
+  page,
+}) => {
+  const user = await confirmedUser()
+  await overviewFixture(user)
+  await login(page, user.account)
+  await chooseJanuary(page)
+
+  const plot = page.getByRole('group', { name: 'Cash movement plot' })
+  const income = plot.getByRole('button', { name: /, ₱500\.00$/ })
+  const expense = plot.getByRole('button', { name: /, −₱120\.00$/ })
+  const readout = page.getByLabel('Selected day')
+  await expect(income).toHaveAttribute('tabindex', '0')
+  await readout.getByRole('button', { name: 'Next day' }).click()
+  await expect(readout).toContainText('−₱120.00')
+  await readout.getByRole('button', { name: 'Previous day' }).click()
+  await expect(readout).toContainText('₱500.00')
+  await expense.hover()
+  await expect(readout).toContainText('−₱120.00')
+  await expense.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(income).toBeFocused()
+  await expect(readout).toContainText('₱500.00')
+  await page.keyboard.press('End')
+  await expect(readout.locator('time')).toHaveAttribute('datetime', '2025-01-31')
+  await expense.click()
+  await expect(expense).toHaveAttribute('aria-pressed', 'true')
+  await page
+    .getByRole('group', { name: 'Chart measure' })
+    .getByRole('button', { name: 'Spending' })
+    .click()
+  await expect(page.getByRole('group', { name: 'Spending plot' })).toBeVisible()
+  await expect(readout).toContainText('₱120.00')
+  await page.getByRole('button', { name: 'Mask amounts' }).click()
+  await expect(page.getByRole('group', { name: 'Spending plot' })).toHaveCount(0)
+  await expect(readout).toHaveCount(0)
+})

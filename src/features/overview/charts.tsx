@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Amount } from '@/components/ui/amount'
 import { dayLabel, pesos } from '@/features/accounts/model'
 import { usePrivacy } from '@/features/settings/privacy'
@@ -6,29 +8,170 @@ import { barPercent, peak, type Category, type Report, type Series } from './mod
 
 const choices = { income: 'Income', expenses: 'Spending', movement: 'Cash movement' } as const
 
+const compact = new Intl.NumberFormat('en-PH', { notation: 'compact', maximumFractionDigits: 1 })
+
+function axisAmount(minor: bigint) {
+  if (minor === 0n) return '₱0'
+  if (minor > -100000n && minor < 100000n) return pesos(String(minor)).replace(/\.00$/, '')
+  return (minor < 0n ? '−' : '') + '₱' + compact.format((minor < 0n ? -minor : minor) / 100n)
+}
+
+function DailyPlot({
+  days,
+  series,
+  scale,
+}: {
+  days: Report['days']
+  series: Series
+  scale: bigint
+}) {
+  const [selected, setSelected] = useState<string>()
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const focusIndex = days.findIndex((day) => day.date === selected)
+  const activeIndex =
+    focusIndex >= 0 ? focusIndex : days.findIndex((day) => peak([day[series]]) === scale)
+  const active = days[activeIndex]
+  const hasPositive = days.some((day) => BigInt(day[series]) > 0n)
+  const hasNegative = days.some((day) => BigInt(day[series]) < 0n)
+  const top = hasPositive ? scale : 0n
+  const bottom = hasNegative ? -scale : 0n
+  const zero = hasPositive && hasNegative ? 50 : hasPositive ? 100 : 0
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const positions: Record<string, number> = {
+      ArrowLeft: Math.max(0, index - 1),
+      ArrowRight: Math.min(days.length - 1, index + 1),
+      Home: 0,
+      End: days.length - 1,
+    }
+    const next = positions[event.key]
+    if (typeof next !== 'number') return
+    event.preventDefault()
+    buttons.current[next]?.focus()
+  }
+
+  return (
+    <>
+      {active && (
+        <div
+          role="group"
+          aria-label="Selected day"
+          className="my-3 flex min-h-11 flex-wrap items-center justify-between gap-x-2 rounded-control bg-background pl-3 text-sm"
+        >
+          <div className="grid min-w-0 flex-1 gap-0.5 py-2">
+            <time dateTime={active.date} className="text-xs text-muted-foreground">
+              {dayLabel(active.date)}
+            </time>
+            <strong>
+              <Amount value={active[series]} />
+            </strong>
+          </div>
+          <div className="flex">
+            <Button
+              variant="ghost"
+              aria-label="Previous day"
+              disabled={activeIndex <= 0}
+              onClick={() => setSelected(days[activeIndex - 1]?.date)}
+            >
+              <ChevronLeft aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              aria-label="Next day"
+              disabled={activeIndex >= days.length - 1}
+              onClick={() => setSelected(days[activeIndex + 1]?.date)}
+            >
+              <ChevronRight aria-hidden />
+            </Button>
+          </div>
+        </div>
+      )}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 sm:gap-x-3">
+        <div
+          aria-hidden
+          className="flex flex-col justify-between text-right text-[0.6875rem] leading-none text-muted-foreground"
+        >
+          {[top, (top + bottom) / 2n, bottom].map((tick, i) => (
+            <span key={i}>{axisAmount(tick)}</span>
+          ))}
+        </div>
+        <div
+          className="plot"
+          role="group"
+          aria-label={choices[series] + ' plot'}
+          style={{ gridTemplateColumns: 'repeat(' + days.length + ', minmax(0, 1fr))' }}
+        >
+          <div aria-hidden className="plot-grid" />
+          <div aria-hidden className="plot-zero" style={{ top: zero + '%' }} />
+          {days.map((day, index) => {
+            const value = day[series]
+            const negative = BigInt(value) < 0n
+            const length = barPercent(value, scale) * (hasPositive && hasNegative ? 0.5 : 1)
+            return (
+              <button
+                key={day.date}
+                ref={(button) => {
+                  buttons.current[index] = button
+                }}
+                type="button"
+                tabIndex={index === activeIndex ? 0 : -1}
+                aria-pressed={index === activeIndex}
+                aria-label={dayLabel(day.date) + ', ' + pesos(value)}
+                onPointerEnter={(event) => {
+                  if (
+                    event.pointerType === 'mouse' &&
+                    !document.activeElement?.matches('.plot-day:focus-visible')
+                  )
+                    setSelected(day.date)
+                }}
+                onClick={() => setSelected(day.date)}
+                onFocus={() => setSelected(day.date)}
+                onKeyDown={(event) => navigate(event, index)}
+                className="plot-day"
+              >
+                <span
+                  aria-hidden
+                  className="plot-bar"
+                  data-negative={negative}
+                  style={{
+                    height: length + '%',
+                    ...(negative ? { top: zero + '%' } : { bottom: 100 - zero + '%' }),
+                  }}
+                />
+              </button>
+            )
+          })}
+        </div>
+        <div
+          aria-hidden
+          className="col-start-2 mt-2 flex justify-between text-xs text-muted-foreground"
+        >
+          <span>{days[0]?.date.slice(-2)}</span>
+          <span>Day of month</span>
+          <span>{days.at(-1)?.date.slice(-2)}</span>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export function MonthChart({ days }: { days: Report['days'] }) {
   const [series, setSeries] = useState<Series>('movement')
   const masked = usePrivacy((state) => state.masked)
   const scale = peak(days.map((day) => day[series]))
   return (
-    <section
-      className="min-w-0 rounded-panel border bg-card p-4 sm:p-5"
-      aria-labelledby="monthly-chart"
-    >
-      <h3 id="monthly-chart" className="text-lg font-semibold">
+    <section className="panel" aria-labelledby="monthly-chart">
+      <h3 id="monthly-chart" className="section-title">
         Daily totals
       </h3>
-      <div className="my-3 flex flex-wrap gap-1" role="group" aria-label="Chart measure">
+      <div className="segmented my-3" role="group" aria-label="Chart measure">
         {(['movement', 'income', 'expenses'] as const).map((item) => (
           <button
             key={item}
             type="button"
             aria-pressed={series === item}
             onClick={() => setSeries(item)}
-            className={
-              'min-h-11 rounded-control px-3 text-sm font-semibold ' +
-              (series === item ? 'bg-muted text-primary' : 'text-muted-foreground hover:bg-muted')
-            }
+            className="segment"
           >
             {choices[item]}
           </button>
@@ -45,38 +188,12 @@ export function MonthChart({ days }: { days: Report['days'] }) {
               No movement for this measure.
             </p>
           ) : (
-            <div aria-hidden className="pt-2">
-              <div
-                className="relative grid h-36 gap-0.5 sm:gap-1"
-                style={{ gridTemplateColumns: 'repeat(' + days.length + ', minmax(0, 1fr))' }}
-              >
-                <div className="absolute inset-x-0 top-1/2 border-t border-muted-foreground/45" />
-                {days.map((day) => {
-                  const value = day[series]
-                  const negative = BigInt(value) < 0n
-                  return (
-                    <div
-                      key={day.date}
-                      className="relative h-full"
-                      title={dayLabel(day.date) + ' · ' + pesos(value)}
-                    >
-                      <span
-                        style={{ height: barPercent(value, scale) / 2 + '%' }}
-                        className={
-                          'absolute inset-x-0 rounded-sm ' +
-                          (negative ? 'top-1/2 bg-expense/85' : 'bottom-1/2 bg-primary/85')
-                        }
-                      />
-                    </div>
-                  )
-                })}
-              </div>
-              <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>{days[0]?.date.slice(-2)}</span>
-                <span>Day of month</span>
-                <span>{days.at(-1)?.date.slice(-2)}</span>
-              </div>
-            </div>
+            <DailyPlot
+              key={series + (days[0]?.date ?? '')}
+              days={days}
+              series={series}
+              scale={scale}
+            />
           )}
           <details className="mt-3">
             <summary className="min-h-11 cursor-pointer pt-2 text-sm font-semibold text-primary">
@@ -123,12 +240,10 @@ export function Categories({
 }) {
   const masked = usePrivacy((state) => state.masked)
   const scale = peak(categories.map((category) => category.amount))
+  const hasRefund = categories.some((category) => BigInt(category.amount) < 0n)
   return (
-    <section
-      className="min-w-0 rounded-panel border bg-card p-4 sm:p-5"
-      aria-labelledby="category-chart"
-    >
-      <h3 id="category-chart" className="mb-3 text-lg font-semibold">
+    <section className="panel" aria-labelledby="category-chart">
+      <h3 id="category-chart" className="mb-3 section-title">
         Spending by category
       </h3>
       {categories.length === 0 ? (
@@ -141,7 +256,7 @@ export function Categories({
               <li key={JSON.stringify([category.id, category.name])}>
                 <button
                   type="button"
-                  className="grid w-full min-h-11 gap-2 rounded-control px-2 py-3 text-left hover:bg-muted"
+                  className="grid w-full min-h-11 gap-2 rounded-control px-2 py-2.5 text-left hover:bg-muted"
                   onClick={() => open(category)}
                 >
                   <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">
@@ -151,14 +266,22 @@ export function Categories({
                     </strong>
                   </span>
                   {!masked && (
-                    <span aria-hidden className="relative h-2 rounded-full bg-background">
-                      <span className="absolute inset-y-0 left-1/2 border-l border-muted-foreground/50" />
+                    <span aria-hidden className="relative h-1.5 rounded-full bg-background">
+                      {hasRefund && (
+                        <span className="absolute inset-y-0 left-1/2 border-l border-muted-foreground/50" />
+                      )}
                       <span
                         className={
                           'absolute inset-y-0 rounded-full ' +
-                          (negative ? 'right-1/2 bg-income' : 'left-1/2 bg-expense')
+                          (negative
+                            ? 'right-1/2 bg-income'
+                            : hasRefund
+                              ? 'left-1/2 bg-expense'
+                              : 'left-0 bg-expense')
                         }
-                        style={{ width: barPercent(category.amount, scale) / 2 + '%' }}
+                        style={{
+                          width: barPercent(category.amount, scale) / (hasRefund ? 2 : 1) + '%',
+                        }}
                       />
                     </span>
                   )}

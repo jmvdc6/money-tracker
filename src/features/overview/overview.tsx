@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Plus } from 'lucide-react'
+import { PageHeading } from '@/components/ui/page-heading'
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -137,7 +138,9 @@ function MetricCard({
   metric,
   value,
   open,
+  onBalance = false,
 }: {
+  onBalance?: boolean
   metric: Metric
   value: string
   open: (selection: Selection) => void
@@ -146,10 +149,10 @@ function MetricCard({
     <button
       type="button"
       onClick={() => open({ metric })}
-      className="min-w-0 rounded-panel border bg-card p-3 text-left hover:bg-muted sm:p-4"
+      className={onBalance ? 'balance-cell' : 'summary-cell'}
     >
       <span className="block text-sm text-muted-foreground">{metrics[metric]}</span>
-      <strong className="mt-1 block text-lg font-semibold @min-[38rem]:text-2xl">
+      <strong className="mt-1 block text-lg font-semibold tracking-tight @min-[38rem]:text-xl">
         <Amount value={value} />
       </strong>
     </button>
@@ -164,7 +167,7 @@ function CashBridge({
   open: (selection: Selection) => void
 }) {
   return (
-    <details className="mt-4 rounded-panel border bg-card p-4 sm:p-5">
+    <details className="panel mt-3">
       <summary className="min-h-11 cursor-pointer pt-2 font-semibold">
         Cash movement breakdown
       </summary>
@@ -225,7 +228,7 @@ function MonthPicker({
   }
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      className="segmented items-center"
       onSubmit={(event) => {
         event.preventDefault()
         if (valid) select(valid)
@@ -241,10 +244,10 @@ function MonthPicker({
         <ChevronLeft aria-hidden />
       </Button>
       <label className="grid min-w-0 gap-1 text-sm font-medium">
-        Month
+        <span className="sr-only">Month</span>
         <input
           type="month"
-          className="min-h-11 max-w-full rounded-control border bg-card px-3"
+          className="field-input w-auto max-w-[150px] px-2 text-sm"
           min="0001-01"
           max={current.slice(0, 7)}
           value={entered}
@@ -263,7 +266,7 @@ function MonthPicker({
       <Button
         type="submit"
         variant="ghost"
-        className="border px-3"
+        className="px-2.5"
         disabled={!valid || valid === month}
         aria-label="Apply month"
       >
@@ -318,50 +321,53 @@ export function OverviewHome({ profile, store }: { profile: Profile; store: Over
     selection?.category?.name ?? (selection ? metrics[selection.metric] : 'Contributing records')
   return (
     <>
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Home</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <MaskButton />
-          <Button asChild>
-            <Link to="/transactions/new">
-              <Plus aria-hidden />
-              Add transaction
-            </Link>
-          </Button>
-        </div>
-      </header>
-      <section className="mb-7" aria-labelledby="today-balances">
+      <PageHeading
+        actions={
+          <>
+            <MaskButton />
+            <Button asChild>
+              <Link to="/transactions/new">
+                <Plus aria-hidden />
+                Add transaction
+              </Link>
+            </Button>
+          </>
+        }
+      >
+        Home
+      </PageHeading>
+      <section className="balance-surface mb-8" aria-labelledby="today-balances">
         <button
           type="button"
-          className="mb-3 w-full rounded-panel bg-hero p-5 text-left hover:bg-muted sm:p-7"
+          className="balance-lead"
           onClick={() => setSelection({ metric: 'available' })}
         >
-          <span
-            className="block text-sm font-medium text-muted-foreground"
-            title={dayLabel(data.today)}
-          >
-            Today
+          <span className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span id="today-balances" className="font-semibold">
+              Available balance
+            </span>
+            <time
+              dateTime={data.today}
+              title={dayLabel(data.today)}
+              aria-label={'Today, ' + dayLabel(data.today)}
+            >
+              Today
+            </time>
           </span>
-          <span id="today-balances" className="mt-3 block text-base font-medium">
-            Available balance
-          </span>
-          <strong
-            className="mt-1 block text-3xl font-semibold tracking-tight @min-[32rem]:text-4xl"
-            data-testid="available-balance"
-          >
+          <strong className="balance-number mt-2 block" data-testid="available-balance">
             <Amount value={data.available} />
           </strong>
         </button>
-        <div className="grid grid-cols-2 gap-2 @min-[21rem]:grid-cols-3">
-          <MetricCard metric="assets" value={data.assets} open={setSelection} />
-          <MetricCard metric="liabilities" value={data.liabilities} open={setSelection} />
-          <MetricCard metric="netWorth" value={data.netWorth} open={setSelection} />
+        <div className="measure-grid border-t">
+          <MetricCard metric="assets" value={data.assets} open={setSelection} onBalance />
+          <MetricCard metric="liabilities" value={data.liabilities} open={setSelection} onBalance />
+          <MetricCard metric="netWorth" value={data.netWorth} open={setSelection} onBalance />
         </div>
       </section>
       <section className="mb-7" aria-labelledby="monthly-overview">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="monthly-overview" className="text-2xl font-semibold tracking-tight">
+            <h2 id="monthly-overview" className="section-title">
               {monthName(month)}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -370,23 +376,23 @@ export function OverviewHome({ profile, store }: { profile: Profile; store: Over
           </div>
           <MonthPicker month={month} current={current} change={setMonth} />
         </div>
-        <div className="grid grid-cols-2 gap-2 @min-[21rem]:grid-cols-3">
+        <div className="surface measure-grid">
           <MetricCard metric="income" value={data.income} open={setSelection} />
           <MetricCard metric="expenses" value={data.expenses} open={setSelection} />
           <MetricCard metric="cash" value={data.cash.movement} open={setSelection} />
         </div>
-        <CashBridge cash={data.cash} open={setSelection} />
-        <div className="mt-4 grid gap-4 @min-[50rem]:grid-cols-2">
+        <div className="mt-4 grid items-start gap-4 @min-[50rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <MonthChart days={data.days} />
           <Categories
             categories={data.categories}
             open={(category) => setSelection({ metric: 'category', category })}
           />
         </div>
+        <CashBridge cash={data.cash} open={setSelection} />
       </section>
       <section aria-labelledby="latest-activity">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="latest-activity" className="text-xl font-semibold">
+          <h2 id="latest-activity" className="section-title">
             Latest activity
           </h2>
           <Link to="/transactions" className="auth-link">
@@ -394,17 +400,14 @@ export function OverviewHome({ profile, store }: { profile: Profile; store: Over
           </Link>
         </div>
         {data.recent.length === 0 ? (
-          <p className="rounded-panel border bg-card p-5 text-muted-foreground">
+          <p className="panel text-muted-foreground">
             Your recorded transactions will appear here.
           </p>
         ) : (
-          <ul className="divide-y rounded-panel border bg-card">
+          <ul className="ledger-list">
             {data.recent.map((item) => (
               <li key={item.id}>
-                <Link
-                  to={'/transactions/' + item.id}
-                  className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-control p-4 hover:bg-muted"
-                >
+                <Link to={'/transactions/' + item.id} className="ledger-row justify-between">
                   <div className="min-w-0">
                     <p className="font-medium">{item.note || kindNames[item.kind]}</p>
                     <p className="text-sm text-muted-foreground">

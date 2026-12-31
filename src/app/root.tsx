@@ -42,7 +42,7 @@ function Authorized({
   if (profile.isError)
     return (
       <Frame>
-        <h1 className="text-2xl font-semibold">Workspace unavailable</h1>
+        <h1 className="page-title">Workspace unavailable</h1>
         <p className="my-4">
           We couldn’t verify your profile. Check your connection or sign in again.
         </p>
@@ -106,7 +106,7 @@ export function Root({ identity }: { identity: Identity | null }) {
   if (!identity)
     return (
       <Frame>
-        <h1 className="text-2xl font-semibold">Setup required</h1>
+        <h1 className="page-title">Setup required</h1>
         <p className="mt-3">
           Allow site storage in this browser. Start Money Tracker with the verified development
           project or a running local Supabase stack.
