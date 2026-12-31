@@ -1,5 +1,11 @@
 # Decisions
 
+## 31 December 2026 · Transactions
+
+- Keep one current revision pointer beside immutable journal postings and metadata. Use signed reversals and a new posting for edits, and a new posting to restore a voided transaction.
+- Allocate each refund or reimbursement to one original expense line. Multiple credits can share the remaining limit under an owner-level write lock. Require an active wallet for commands affecting its balance.
+- Keep the entry screen's last wallet and operation token in memory. Wallet totals and daily movement remain derived from the database.
+
 ## 31 December 2026 · Classification
 
 - Store categories and tags together under stable owner-scoped label IDs. The category kind and root-depth constraint enforce a one-level hierarchy. Keep kind and parent fixed and reserve archived names so restoration is predictable.

@@ -1,5 +1,17 @@
 # Progress
 
+## 31 December 2026 · Phase 5 transactions
+
+**Implemented and verified on the Money Tracker Free development project.** Phase 6 requires separate approval.
+
+- Activity supports income, expense, transfers with fees, card payments, splits, inline categories, tags, dates and notes. It includes searchable filterable lists, date groups, cursor pagination and revision history.
+- Edits post reversals and replacements. Void and restore preserve journal and classification history. Refunds and reimbursements target original lines, share the remaining credit limit and preserve expense classification. Wallet balances update from postings after a write or window refocus.
+- The upgrade rehearsal preserved wallet balances, historical postings and labels exactly. The synthetic restore reproduced the 14,000-centavo wallet, 1,000-centavo expense, its classification snapshots and all 16 RLS tables.
+- SQL reconciliation matched the plan's fixture at ₱11,590 bank, ₱2,000 savings, −₱800 card, ₱5,000 income and ₱1,710 net expense. Tests cover partial transfer failure, duplicate requests, stale revisions, refund limits, cursor pagination and owner isolation.
+- The final run passed all 81 Playwright tests across Chromium, Firefox and WebKit, including 18 visual comparisons. All 30 unit tests and five integration tests passed with the frozen install, dependency audit, formatting, lint, strict TypeScript and production build. Runtime and dependency pins stayed unchanged.
+- Applied only the approved `20261231203000_activity.sql` to `etpnskvitcoczngpfuve` after checking the migration hash and dry-run scope. The project had no persisted users or financial data. Counts and digests of prior wallet, ledger and classification tables and per-wallet balances matched before and after.
+- Hosted core, wallet, classification and activity SQL suites passed inside rollback-only transactions. No fixtures persisted. Read-only audits verified RLS across 16 private tables and zero invalid journal entries, reversals, credits or archive violations. Anonymous Activity reads returned HTTP 401. Hosted and local type signatures agreed after normalizing generator differences. The local hosted-mode frontend redirected signed-out Activity requests to sign-in.
+
 ## 31 December 2026 · Phase 4 classification
 
 **Implemented and verified on the Money Tracker Free development project.** Phase 5 requires its own approval.

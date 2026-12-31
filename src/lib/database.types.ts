@@ -33,6 +33,9 @@ export type Database = {
       }
     }
     Functions: {
+      activity_command: { Args: { operation: string; request: Json }; Returns: string }
+      activity_detail: { Args: { activity_id: string }; Returns: Json }
+      activity_list: { Args: { filters: Json }; Returns: Json }
       label_command: { Args: { operation: string; request: Json }; Returns: string }
       label_list: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
@@ -78,6 +81,172 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'profiles'
             referencedColumns: ['user_id', 'currency']
+          },
+        ]
+      }
+      activity: {
+        Row: {
+          current_entry_id: string
+          id: string
+          kind: string
+          origin_entry_id: string | null
+          origin_id: string | null
+          origin_line: number | null
+          user_id: string
+          version: number
+          voided: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          current_entry_id: string
+          id: string
+          kind: string
+          origin_entry_id?: string | null
+          origin_id?: string | null
+          origin_line?: number | null
+          user_id: string
+          version?: number
+          voided?: boolean
+        }
+        Update: {
+          current_entry_id?: string
+          id?: string
+          kind?: string
+          origin_entry_id?: string | null
+          origin_id?: string | null
+          origin_line?: number | null
+          user_id?: string
+          version?: number
+          voided?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'activity_user_id_id_current_entry_id_fkey'
+            columns: ['user_id', 'id', 'current_entry_id']
+            isOneToOne: false
+            referencedRelation: 'activity_events'
+            referencedColumns: ['user_id', 'transaction_id', 'entry_id']
+          },
+          {
+            foreignKeyName: 'activity_user_id_id_fkey'
+            columns: ['user_id', 'id']
+            isOneToOne: true
+            referencedRelation: 'transactions'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'activity_user_id_origin_entry_id_origin_line_fkey'
+            columns: ['user_id', 'origin_entry_id', 'origin_line']
+            isOneToOne: false
+            referencedRelation: 'postings'
+            referencedColumns: ['user_id', 'entry_id', 'line_no']
+          },
+          {
+            foreignKeyName: 'activity_user_id_origin_id_fkey'
+            columns: ['user_id', 'origin_id']
+            isOneToOne: false
+            referencedRelation: 'activity'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      activity_events: {
+        Row: {
+          copied_from: string | null
+          entry_id: string
+          payload: NonNullable<Json>
+          refund_entry_id: string | null
+          refund_line: number | null
+          reverses: string | null
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          copied_from?: string | null
+          entry_id: string
+          payload: NonNullable<Json>
+          refund_entry_id?: string | null
+          refund_line?: number | null
+          reverses?: string | null
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          copied_from?: string | null
+          entry_id?: string
+          payload?: NonNullable<Json>
+          refund_entry_id?: string | null
+          refund_line?: number | null
+          reverses?: string | null
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'activity_events_user_id_copied_from_fkey'
+            columns: ['user_id', 'copied_from']
+            isOneToOne: false
+            referencedRelation: 'activity_events'
+            referencedColumns: ['user_id', 'entry_id']
+          },
+          {
+            foreignKeyName: 'activity_events_user_id_entry_id_fkey'
+            columns: ['user_id', 'entry_id']
+            isOneToOne: true
+            referencedRelation: 'journal_entries'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'activity_events_user_id_refund_entry_id_refund_line_fkey'
+            columns: ['user_id', 'refund_entry_id', 'refund_line']
+            isOneToOne: false
+            referencedRelation: 'postings'
+            referencedColumns: ['user_id', 'entry_id', 'line_no']
+          },
+          {
+            foreignKeyName: 'activity_events_user_id_reverses_fkey'
+            columns: ['user_id', 'reverses']
+            isOneToOne: true
+            referencedRelation: 'activity_events'
+            referencedColumns: ['user_id', 'entry_id']
+          },
+          {
+            foreignKeyName: 'activity_events_user_id_transaction_id_fkey'
+            columns: ['user_id', 'transaction_id']
+            isOneToOne: false
+            referencedRelation: 'transactions'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      activity_receipts: {
+        Row: {
+          activity_id: string
+          fingerprint: string
+          operation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          fingerprint: string
+          operation_id: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          fingerprint?: string
+          operation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'activity_receipts_user_id_activity_id_fkey'
+            columns: ['user_id', 'activity_id']
+            isOneToOne: false
+            referencedRelation: 'activity'
+            referencedColumns: ['user_id', 'id']
           },
         ]
       }
@@ -553,6 +722,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_amount: { Args: { val: Json }; Returns: number }
+      activity_command: { Args: { operation: string; request: Json }; Returns: string }
+      activity_detail: { Args: { activity_id: string }; Returns: Json }
+      activity_event_summary: { Args: { event_id: string; owner_id: string }; Returns: Json }
+      activity_list: { Args: { filters: Json }; Returns: Json }
       default_categories: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -565,10 +739,25 @@ export type Database = {
       label_command: { Args: { operation: string; request: Json }; Returns: string }
       label_owner: { Args: Record<PropertyKey, never>; Returns: string }
       list_labels: { Args: Record<PropertyKey, never>; Returns: Json }
+      lock_activity_wallets: { Args: { wallet_ids: string[] }; Returns: undefined }
       lock_labels: { Args: { owner_id: string }; Returns: undefined }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
       wallet_read: { Args: { wallet_id: string }; Returns: Json }
+      write_activity_entry: {
+        Args: {
+          activity_id: string
+          copy_entry: string
+          details: Json
+          event_date: string
+          owner_id: string
+          refund_entry: string
+          refund_line_no: number
+          reverse_entry: boolean
+          revision_no: number
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

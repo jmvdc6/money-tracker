@@ -40,11 +40,23 @@ export const walletsSchema = z.array(
     balance: integer,
   }),
 )
+export const historyTitles = {
+  opening: 'Opening balance',
+  adjustment: 'Adjustment',
+  activity: 'Transaction',
+  expense: 'Expense',
+  income: 'Income',
+  transfer: 'Transfer',
+  card_payment: 'Card payment',
+  refund: 'Refund',
+  reimbursement: 'Reimbursement',
+  reversal: 'Reversal',
+} as const
 export const historySchema = z.array(
   z.object({
     id: z.uuid(),
     date: z.iso.date(),
-    purpose: z.enum(['opening', 'adjustment']),
+    purpose: z.enum(Object.keys(historyTitles) as (keyof typeof historyTitles)[]),
     change: integer,
     balance: integer,
   }),

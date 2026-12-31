@@ -23,6 +23,7 @@ import {
   archiveReason,
   dayLabel,
   defaultGroup,
+  historyTitles,
   kinds,
   pesos,
   today,
@@ -199,9 +200,7 @@ function History({ items }: { items: HistoryItem[] }) {
           {dates.map((item) => (
             <li key={item.id} className="flex flex-wrap justify-between gap-3 py-4">
               <div>
-                <p className="font-semibold">
-                  {item.purpose === 'opening' ? 'Opening balance' : 'Adjustment'}
-                </p>
+                <p className="font-semibold">{historyTitles[item.purpose]}</p>
                 <time className="text-sm text-muted-foreground" dateTime={item.date}>
                   {dayLabel(item.date)}
                 </time>

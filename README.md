@@ -1,8 +1,8 @@
 # Money Tracker
 
-A mobile-first personal finance tracker for manual entry. Sign in and open Accounts to create a PHP wallet, enter its opening balance, organize groups and review balance history. Record corrections for a specific day or archive and restore a zero-balance wallet. Daily transaction entry, dashboard totals and offline access are still planned. Use synthetic data only.
+A mobile-first personal finance tracker for manual entry. Open Accounts to set up PHP wallets and Activity to record expenses, income, transfers and card payments. Wallet balances and history come from the journal. Use synthetic data only.
 
-[Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/accounts-820-dark-chromium-linux.png) · [Desktop](tests/e2e/visual.spec.ts-snapshots/accounts-1440-light-chromium-linux.png)
+[Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Activity on phone](tests/e2e/visual.spec.ts-snapshots/activity-390-light-chromium-linux.png)
 
 ## Hosted development on this Mac
 
@@ -19,7 +19,14 @@ Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the s
 
 Open **Settings → Categories** for editable income and expense defaults. Use the plus button on a category to add one level of subcategories. Edit a category to change its name, icon or display order. Open **Settings → Tags** to create and search tags. The archived list holds labels that can be restored. Archive a category’s active subcategories before archiving their parent, and restore the parent first.
 
-Categories and tags require the Phase 4 migration. Transaction entry and assigning labels to entries arrive in Phase 5.
+### Record and correct transactions
+
+1. Select **Add transaction** on Home or Activity. Enter an amount, wallet, date and category. Add splits that equal the total, create a category inline, and add tags or a note.
+2. For a transfer or card payment, choose separate wallets. A fee has its own expense category. Accounts shows the posted movements and their running balances.
+3. Open an expense to record a refund or reimbursement against one original line. Choose the receiving wallet and stay within the remaining refundable amount.
+4. Use **Edit transaction**, **Void transaction** or **Restore transaction** and inspect **View history**. These actions add journal records and preserve the original posting. Use the Activity date, wallet, type, category, tag and amount filters to find entries.
+
+Transaction entry requires the Phase 5 migration. It has been applied and verified on the dedicated Money Tracker Free development project.
 
 ## Local setup
 

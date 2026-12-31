@@ -27,6 +27,12 @@ Lazy routes under Settings share an owner-scoped label query. Users can add a la
 
 The database assigns defaults to each profile. Labels have stable IDs. A category can have one level of children of the same kind. Journal-side tables store immutable snapshots of category names, group names and tags. The Phase 5 posting command will write those snapshots in the same transaction as the journal and will preserve historical snapshots on reversals.
 
+## Transactions
+
+The Activity routes use a typed data adapter for filtered lists, transaction details and guarded mutations. Amount arithmetic uses centavos with bigint. Entry adopts the last successful wallet in the current session and supports inline categories and splits. A rejected stale edit keeps its draft until the user reloads the revision.
+
+Every write uses a stable operation ID for same-input retries while the editor is open. Successful commands invalidate the owner's activity, wallet and label queries. Refocusing a visible tab refreshes server balances. The browser does not add amounts to wallet state optimistically. Dashboard totals remain part of Phase 6.
+
 ## Extension rules
 
 Create one feature folder per accepted vertical slice. Keep route components focused on composition. Add feature-local validation, data access, view models and tests as needed. Share domain rules for money and periods only after their first use. Keep transport and database types behind typed adapters.

@@ -31,7 +31,7 @@ function About() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>
+        <Button variant="ghost" className="px-2 text-primary">
           About this app
           <ArrowUpRight aria-hidden />
         </Button>
@@ -41,8 +41,7 @@ function About() {
         description="A personal finance tracker built around your accounts, spending and savings."
       >
         <p className="my-5">
-          Add accounts, record opening balances and review their history in Accounts. Daily
-          transaction entry is coming later.
+          Add wallets in Accounts and record expenses, income and transfers in Activity.
         </p>
         <p className="mb-6 text-sm text-muted-foreground">
           Your profile is private. Sign out in Settings when you finish on a shared device.
@@ -73,7 +72,12 @@ export function Home({ profile }: { profile: Profile }) {
           <p className="mt-3 mb-5 max-w-80 text-base text-muted-foreground xl:mb-7">
             Your personal space for everyday finances.
           </p>
-          <About />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild>
+              <Link to="/transactions/new">Add transaction</Link>
+            </Button>
+            <About />
+          </div>
         </div>
         <img
           className="mt-0 h-40 w-full object-contain object-center @min-[36rem]:object-right-bottom min-[375px]:h-44 @min-[36rem]:absolute @min-[36rem]:right-0 @min-[36rem]:bottom-0 @min-[36rem]:mt-0 @min-[36rem]:h-full @min-[36rem]:w-[50%]"

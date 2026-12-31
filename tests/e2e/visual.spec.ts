@@ -1,9 +1,65 @@
 import { test, expect } from '@playwright/test'
 import { confirmedUser, login, type credentials } from './local'
+import { activityFixture } from './activity-fixture'
 let account: ReturnType<typeof credentials>
 test.beforeAll(async () => {
   account = (await confirmedUser()).account
 })
+
+for (const [width, height, colorScheme] of [
+  [390, 844, 'light'],
+  [820, 1180, 'dark'],
+  [1440, 900, 'light'],
+] as const) {
+  test('activity ' + width, async ({ page }) => {
+    const user = await confirmedUser()
+    const { bank, savings, food, travel } = await activityFixture(user)
+    for (const request of [
+      {
+        kind: 'expense',
+        walletId: bank,
+        date: '2025-01-12',
+        amount: '45020',
+        note: 'Saturday groceries',
+        parts: [{ labelId: food, amount: '45020' }],
+      },
+      {
+        kind: 'transfer',
+        walletId: bank,
+        destinationId: savings,
+        date: '2025-01-12',
+        amount: '35000',
+        note: 'Set aside for the trip',
+      },
+      {
+        kind: 'expense',
+        walletId: bank,
+        date: '2025-01-11',
+        amount: '7625',
+        note: 'Train ticket',
+        parts: [{ labelId: travel, amount: '7625' }],
+      },
+    ]) {
+      const result = await user.client.rpc('activity_command', {
+        operation: crypto.randomUUID(),
+        request: { action: 'create', ...request },
+      })
+      expect(result.error).toBeNull()
+    }
+    await login(page, user.account)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/transactions')
+    await expect(page.getByText('Saturday groceries', { exact: true })).toBeVisible()
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    await expect(page).toHaveScreenshot('activity-' + width + '-' + colorScheme + '.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.001,
+    })
+  })
+}
 
 for (const [width, height, colorScheme] of [
   [390, 844, 'light'],

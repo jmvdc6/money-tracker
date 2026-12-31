@@ -1,9 +1,10 @@
 import { lazy, useEffect, useRef, useState } from 'react'
 import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
+import type { ActivityStore } from '@/features/activity/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet } from 'lucide-react'
+import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet, ReceiptText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Home } from '@/features/home/home'
 import { Appearance } from '@/features/settings/appearance'
@@ -11,8 +12,10 @@ import { cn } from '@/lib/utils'
 
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
+const Activity = lazy(() => import('@/features/activity/activity'))
 const items = [
   { to: '/home', icon: House, label: 'Home' },
+  { to: '/transactions', icon: ReceiptText, label: 'Activity' },
   { to: '/accounts', icon: Wallet, label: 'Accounts' },
   { to: '/settings', icon: Settings2, label: 'Settings' },
 ]
@@ -71,11 +74,13 @@ export function App({
   onSignOut,
   wallets,
   labels,
+  activity,
 }: {
   profile: Profile
   onSignOut: () => void
   wallets: WalletStore
   labels: LabelStore
+  activity: ActivityStore
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
@@ -102,6 +107,17 @@ export function App({
           className="@container mx-auto w-full max-w-[1280px] px-4 py-6 focus:outline-none md:px-6 md:py-9 lg:px-8 xl:px-14 xl:py-12"
         >
           <Routes>
+            <Route
+              path="/transactions/*"
+              element={
+                <Activity
+                  owner={profile.user_id}
+                  store={activity}
+                  walletStore={wallets}
+                  labelStore={labels}
+                />
+              }
+            />
             <Route
               path="/accounts/*"
               element={<Accounts owner={profile.user_id} store={wallets} />}
