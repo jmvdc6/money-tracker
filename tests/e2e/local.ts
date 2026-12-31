@@ -74,5 +74,6 @@ export async function login(page: Page, account: ReturnType<typeof credentials>,
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   if (remember) await page.getByLabel('Remember this device').check()
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
+  // Auth, the profile request and the split workspace bundle all precede Home.
+  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible({ timeout: 15000 })
 }

@@ -4,6 +4,8 @@ Use native system typography and a single restrained teal accent. Typography, wh
 
 ## Current components
 
+- Accounts uses active and archived links and named groups. Keep the balance aligned to the right with a visible minus sign for debt. Detail shows the position and inclusion rule. History pairs each signed movement with its running balance and date. Forms preview the signed opening effect. Require explicit archive and restore confirmation and explain any disabled archive button.
+
 - Account screens use a single form up to 25 rem wide, with the wallet illustration alongside on desktop. Use visible labels, password-manager autocomplete, a show/hide control, associated inline validation and announced status messages. Keep remember-device unchecked. Provide recovery links for expired emails and a visible retry or sign-out path when profile verification fails.
 
 - Use the local shadcn-style Button for primary, ghost and link-as-button treatments. The `cn` helper merges conditional classes. Radix Dialog supplies focus containment, Escape handling, title, description and focus return. Present it as a bottom sheet below tablet width and a centered dialog above.

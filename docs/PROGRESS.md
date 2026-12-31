@@ -1,6 +1,18 @@
 # Progress
 
-## 31 December 2026 · Hosted development preparation
+## 31 December 2026 · Phase 3 accounts and wallets
+
+**Implemented and verified on the Money Tracker Free development project.** Phase 4 classification awaits separate approval.
+
+- Added cash, bank, e-wallet, savings, credit card, time deposit, investment and custom wallet types. Accounts support groups, an available-balance inclusion setting, opening balances, dated corrections, history, archiving and restoration.
+- Wallet amounts come from balanced journal entries. Openings and corrections post against equity. Credits and debt retain their signs. The database rejects repeated operation IDs with different input, stale versions, cross-owner access and archives with a balance or active schedule link.
+- Verified the migration sequence against a Phase 2 stack and a fresh database. A synthetic restore preserved both owners, nine accounts, one wallet, one receipt, restricted function ownership and the exact 15,000-centavo balance. RLS covered nine private tables.
+- macOS and Ubuntu passed the frozen install, 25 unit tests, five integration tests, formatting, lint, TypeScript and the production build. The lockfile and runtime pins stayed unchanged. The audit found no known vulnerabilities at verification time.
+- Chromium, Firefox and WebKit passed all 60 tests with one worker in the disposable Ubuntu VM. This includes 12 visual comparisons. Earlier parallel runs timed out during browser navigation and authentication. The final run used a fresh stack and completed every assertion.
+- Applied the approved wallet and identity helper migrations to `etpnskvitcoczngpfuve` after confirming the hashes and exact dry-run scope. Remote history records all three intended migrations. Hosted wallet and ledger checks passed, including owner isolation, schedule and balance archive guards and balanced entries. The wallet fixture transaction rolled back to zero users, postings, wallets and receipts. Anonymous wallet RPC access returned 401.
+- Hosted and local wallet API type signatures agree. The local stack still supplies the canonical types for CI. Hosted email delivery to a real team inbox and a manual wallet walkthrough with the owner's account remain open. Cloudflare Pages is scheduled after Phase 6.
+
+## 31 December 2026 · Hosted development setup
 
 **Hosted development verified.** The owner confirmed Free / $0 in Frankfurt and approved only the Phase 2 identity migration. Phase 3 is authorized. The [hosted runbook](HOSTED_SUPABASE.md) covers target verification, migration approval, Auth, Data API and cost controls. Frontend hosting is deferred until after Phase 6.
 
@@ -37,7 +49,6 @@
 
 - This macOS 13.2.1 workstation predates the native Supabase runtime requirement. Database and browser checks used a temporary Ubuntu VM. Use a supported local runtime to run the app. No persistent backend or credentials were installed on the Mac.
 - Only local Mailpit delivery and application-schema recovery were exercised. Hosted Auth restoration, SMTP, a free project slot, backup ownership, hosted CI and physical device testing remain open. No remote project, migration, push or deployment was performed.
-- Next, review Phase 3 before implementing wallet metadata, opening entries, idempotency, history and archiving.
 
 ## 30 December 2026 · Phase 1 foundation
 

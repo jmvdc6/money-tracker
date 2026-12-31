@@ -55,7 +55,7 @@ function Authorized({
   return (
     <QueryClientProvider client={client}>
       <Suspense fallback={pending}>
-        <Workspace profile={profile.data} onSignOut={leave} />
+        <Workspace profile={profile.data} wallets={identity.wallets} onSignOut={leave} />
       </Suspense>
     </QueryClientProvider>
   )

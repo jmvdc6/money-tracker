@@ -26,22 +26,17 @@ psql -Xq -1 -v ON_ERROR_STOP=1 "$db" <<'SQL'
 do $$
 declare
   owner_id uuid := gen_random_uuid();
-  tx uuid;
-  entry uuid;
 begin
   if exists(select 1 from auth.users) then
     raise exception 'Use an empty disposable stack';
   end if;
   insert into auth.users(id) values (owner_id),(gen_random_uuid());
-  insert into ledger.transactions(user_id) values(owner_id) returning id into tx;
-  insert into ledger.journal_entries(user_id,transaction_id,revision,effective_date,line_count)
-    values(owner_id,tx,1,current_date,2) returning id into entry;
-  insert into ledger.postings(user_id,entry_id,line_no,account_id,amount_minor)
-    select owner_id,entry,case system_purpose when 'expense' then 1 else 2 end,id,
-      case system_purpose when 'expense' then 15000 else -15000 end
-    from ledger.accounts where user_id=owner_id and system_purpose in ('income','expense');
+  perform set_config('request.jwt.claim.sub',(select user_id::text from ledger.profiles order by 1 limit 1),true);
 end;
 $$;
+set local role authenticated;
+select api.wallet_command(gen_random_uuid(),
+  '{"action":"create","kind":"cash","name":"Fixture","available":true,"amount":"15000","date":"2025-01-01"}') is not null;
 SQL
 pg_dump -Fc -n api -n ledger --file="$work/fixture.dump" "$db"
 psql -XAt "$db" -c "select pg_get_functiondef('auth.uid()'::regprocedure)" > "$work/uid.sql"
@@ -60,6 +55,10 @@ cat >> "$work/restore.sql" <<'SQL'
 grant create on schema ledger to money_profile_creator;
 alter function ledger.create_profile() owner to money_profile_creator;
 revoke create on schema ledger from money_profile_creator;
+grant create on schema ledger to money_wallet_writer;
+alter function ledger.wallet_read(uuid) owner to money_wallet_writer;
+alter function ledger.wallet_command(uuid,jsonb) owner to money_wallet_writer;
+revoke create on schema ledger from money_wallet_writer;
 create trigger money_profile_created after insert on auth.users
   for each row execute function ledger.create_profile();
 SQL
@@ -78,10 +77,13 @@ select count(*), sum(amount_minor), sum(abs(amount_minor)) from ledger.postings;
 select user_id, account_id, sum(amount_minor) from ledger.postings group by 1,2 order by 1,2;
 select count(*) from pg_class where relnamespace='ledger'::regnamespace and relkind='r' and relrowsecurity;
 select pg_get_userbyid(proowner) from pg_proc where pronamespace='ledger'::regnamespace and proname='create_profile';
+select count(*) from ledger.wallet_receipts;
+select count(*) from pg_proc where pronamespace='ledger'::regnamespace and prosecdef and proowner='money_wallet_writer'::regrole;
 begin;
 select set_config('request.jwt.claim.sub',(select user_id::text from ledger.profiles order by 1 limit 1),true) is not null;
 set local role authenticated;
 select count(*) from api.profiles;
+select jsonb_array_length(api.wallet_list()),api.wallet_list()->0->>'balance';
 rollback;
 SQL
 psql -XqAt -v ON_ERROR_STOP=1 "$db" -f "$work/check.sql" > "$work/before"
@@ -90,6 +92,6 @@ cmp "$work/before" "$work/after"
 printf 'Matched. Inspect results in %s/after for %s\n' "$work" "$dest"
 ```
 
-Require identical results, zero net postings, matching per-account totals, five tables with RLS, the restricted function owner, a present subject and exactly one visible profile. The Phase 2 drill used two synthetic users and one entry with +15,000 and −15,000 centavos. Dispose of the test environment and its scratch data after review.
+Require identical results, zero net postings, matching per-account totals, nine tables with RLS, the restricted function owners, one receipt and exactly one visible profile with one wallet holding 15,000 centavos. Dispose of the test environment and its scratch data after review.
 
 This rehearsal excludes passwords, sessions, hosted Auth recovery and cross-cluster role creation. Before any real migration, follow the [operational backup policy](../docs/planning/assurance.md#portability-backup-and-recovery). Verify the separate project, assigned operator, identity recovery path, checksums and encrypted off-site storage. Keep all backups and extracted SQL outside the repository and CI.

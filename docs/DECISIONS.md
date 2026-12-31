@@ -1,5 +1,11 @@
 # Decisions
 
+## 31 December 2026 · Accounts
+
+- Store group names as optional wallet labels. Custom type names are reusable within one owner and retain their chosen class. Account type and opening date stay fixed after creation.
+- Represent a correction as a new signed adjustment to the closing balance for the chosen Manila date. Preserve earlier entries and apply later movements to the adjusted balance. Zero openings need no journal lines.
+- Keep wallet tables private and expose only owner-scoped commands and projections. Use a narrow writer role with RLS. The database checks receipts and versions in one transaction. The schedule-link table provides the archive guard ahead of Phase 9.
+
 ## 31 December 2026 · Hosted development
 
 - Use a dedicated Supabase Free project for development and manual testing from macOS 13.2.1. Keep disposable Linux stacks for automated fixtures, migration rehearsal and recovery checks. Never share the POS project's database or keys.

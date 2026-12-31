@@ -41,8 +41,8 @@ function About() {
         description="A personal finance tracker built around your accounts, spending and savings."
       >
         <p className="my-5">
-          This preview lets you personalize the interface. Accounts and transactions aren’t
-          available yet.
+          Add accounts, record opening balances and review their history in Accounts. Daily
+          transaction entry is coming later.
         </p>
         <p className="mb-6 text-sm text-muted-foreground">
           Your profile is private. Sign out in Settings when you finish on a shared device.

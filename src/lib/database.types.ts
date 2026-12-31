@@ -33,7 +33,9 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      wallet_command: { Args: { operation: string; request: Json }; Returns: string }
+      wallet_history: { Args: { wallet_id: string }; Returns: Json }
+      wallet_list: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
@@ -198,17 +200,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          purpose: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
+          purpose?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          purpose?: string | null
           user_id?: string
         }
         Relationships: [
@@ -221,12 +226,156 @@ export type Database = {
           },
         ]
       }
+      wallet_receipts: {
+        Row: {
+          fingerprint: string
+          operation_id: string
+          recorded_at: string
+          user_id: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          operation_id: string
+          recorded_at?: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          fingerprint?: string
+          operation_id?: string
+          recorded_at?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wallet_receipts_user_id_wallet_id_fkey'
+            columns: ['user_id', 'wallet_id']
+            isOneToOne: false
+            referencedRelation: 'wallets'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      wallet_schedule_links: {
+        Row: {
+          schedule_id: string
+          user_id: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          schedule_id: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          schedule_id?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wallet_schedule_links_user_id_wallet_id_fkey'
+            columns: ['user_id', 'wallet_id']
+            isOneToOne: false
+            referencedRelation: 'wallets'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      wallet_types: {
+        Row: {
+          class: string
+          label: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class: string
+          label: string
+          user_id: string
+        }
+        Update: {
+          class?: string
+          label?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wallet_types_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['user_id']
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          archived_at: string | null
+          available: boolean
+          custom_type: string | null
+          group_name: string | null
+          id: string
+          kind: string
+          name: string
+          opened_on: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          available: boolean
+          custom_type?: string | null
+          group_name?: string | null
+          id: string
+          kind: string
+          name: string
+          opened_on: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          archived_at?: string | null
+          available?: boolean
+          custom_type?: string | null
+          group_name?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          opened_on?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'wallets_user_id_custom_type_fkey'
+            columns: ['user_id', 'custom_type']
+            isOneToOne: false
+            referencedRelation: 'wallet_types'
+            referencedColumns: ['user_id', 'label']
+          },
+          {
+            foreignKeyName: 'wallets_user_id_id_fkey'
+            columns: ['user_id', 'id']
+            isOneToOne: true
+            referencedRelation: 'accounts'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      wallet_command: { Args: { operation: string; request: Json }; Returns: string }
+      wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
+      wallet_read: { Args: { wallet_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

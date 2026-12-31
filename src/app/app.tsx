@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
+import type { WalletStore } from '@/features/accounts/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { House, Settings2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Home } from '@/features/home/home'
 import { Appearance } from '@/features/settings/appearance'
 import { cn } from '@/lib/utils'
 
+const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const items = [
   { to: '/home', icon: House, label: 'Home' },
+  { to: '/accounts', icon: Wallet, label: 'Accounts' },
   { to: '/settings', icon: Settings2, label: 'Settings' },
 ]
 
@@ -61,7 +64,15 @@ function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
   )
 }
 
-export function App({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
+export function App({
+  profile,
+  onSignOut,
+  wallets,
+}: {
+  profile: Profile
+  onSignOut: () => void
+  wallets: WalletStore
+}) {
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -87,6 +98,10 @@ export function App({ profile, onSignOut }: { profile: Profile; onSignOut: () =>
           className="@container mx-auto w-full max-w-[1280px] px-4 py-6 focus:outline-none md:px-6 md:py-9 lg:px-8 xl:px-14 xl:py-12"
         >
           <Routes>
+            <Route
+              path="/accounts/*"
+              element={<Accounts owner={profile.user_id} store={wallets} />}
+            />
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home profile={profile} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />

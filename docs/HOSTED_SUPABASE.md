@@ -33,12 +33,16 @@ Use the [hosted settings file](../config/hosted/supabase/config.jsonc) for the d
 - Set the [Site URL](https://supabase.com/docs/guides/auth/redirect-urls) to `http://127.0.0.1:5198`. Allow the exact redirect `http://127.0.0.1:5198/auth/callback`. Avoid wildcard redirects, previews and public hosting domains.
 - Put only `MONEY_TRACKER_PROJECT_REF=REF` in ignored `.env.hosted.local` at the repository root, replacing REF with the verified value. Run `pnpm dev:hosted`. Vite checks the reference, organization, exact project name and healthy status with the CLI on startup. It derives the project URL and selects just the [publishable key](https://supabase.com/docs/guides/api/api-keys) in memory. No private key is needed. Restart after a key change. Normal builds accept only loopback settings or an unconfigured shell. Hosted mode is disabled for builds, preview and CI.
 
-## Verify before Phase 3
+## Verify identity and the journal
 
 1. Check migration history and compare generated `api,ledger` types to the reviewed types. Run [the read-only audit](../supabase/checks/hosted-identity.sql) with the same explicit target and read-only flag. Expect five RLS tables, five ownership policies, four journal triggers, true privilege checks and zero missing profiles, incomplete system accounts or invalid entries. An empty journal alone cannot prove rejection of invalid writes.
 2. Test registration and confirmation with an authorized team inbox. Open the latest link in the same browser profile and origin. Check sign-in, reload, Settings sign-out, protected-route redirect and password reset. The [built-in email provider](https://supabase.com/docs/guides/auth/auth-smtp) restricts delivery to team addresses and currently allows two messages per hour per project. Do not add administrators for test email or disable confirmation. A dashboard-created, confirmed synthetic user can exercise a second identity without sending mail.
 3. In independent browser profiles, confirm each user sees exactly their own profile. Verify foreign filters return no rows, anonymous reads and profile mutations fail, and the private ledger is unavailable through the Data API. Never share tokens or network captures.
 4. Verify a balanced pair, rejection of empty and unbalanced entries, cross-owner links, late appends and immutability under a rolled-back synthetic transaction on the checked development target. Review the exact write scope first. Keep `pnpm test:db` and `pnpm test:e2e` loopback-only. Record hosted evidence separately from local evidence.
+
+## Verify wallet migrations
+
+Treat the two wallet migrations as one approved change. Check the local rebuild and restore evidence, inspect an explicit-target dry run and confirm no unrelated migration, role file or seed would be applied. After applying, run the [read-only wallet audit](../supabase/checks/hosted-wallets.sql). Expect four restricted wallet tables, three guarded API functions, two scoped writer functions and zero invalid archives or misclassified lines. The [wallet SQL assertions](../supabase/tests/wallets.sql) create synthetic fixtures inside a transaction that ends in rollback. Run them on a verified disposable database or on the empty development project with explicit approval for the fixture transaction. Confirm the row counts are unchanged afterward.
 
 ## Cost and release controls
 

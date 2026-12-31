@@ -4,6 +4,7 @@ import { anonymous, confirmedUser, credentials, login, messageLink } from './loc
 test('email confirmation, remembered sign-in, logout, recovery and reauthentication', async ({
   page,
 }) => {
+  test.setTimeout(60000)
   const account = credentials()
   await page.goto('/home')
   await expect(page).toHaveURL(/\/sign-in$/)

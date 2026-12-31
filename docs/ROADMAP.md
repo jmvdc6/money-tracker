@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Plan approved on 30 December 2026. Phases 1 and 2 are complete locally. Phase 3 is authorized once [hosted development verification](HOSTED_SUPABASE.md) succeeds. Each remote migration still requires explicit approval. Configure Cloudflare Pages after Phase 6 MVP acceptance. See [progress](PROGRESS.md) for evidence and limitations.
+Plan approved on 30 December 2026. Phases 1–3 are complete, with the identity and wallet schemas verified on the dedicated Supabase Free development project. Phase 4 classification awaits approval. Each remote migration still requires explicit approval. Configure Cloudflare Pages after Phase 6 MVP acceptance. See [progress](PROGRESS.md) for evidence and limitations.
 
 ## Delivery sequence
 

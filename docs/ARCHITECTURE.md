@@ -15,6 +15,12 @@ The application is a client-rendered React SPA. Vite builds static files into di
 - `src/components/ui` owns reusable, locally maintained shadcn-style primitives. `src/lib/utils.ts` merges Tailwind class variants. `src/styles/app.css` is the token source. The Vite alias `@/` points to src and matches the TypeScript configuration.
 - Vitest and React Testing Library exercise pure logic and integrated routes. Playwright runs on production output. See [verification instructions](../README.md#verify-changes).
 
+## Accounts
+
+The lazy `src/features/accounts` route handles the active and archived lists, creation, detail, editing, corrections and history. Its store wraps the typed Supabase API and validates RPC responses with Zod. Query keys contain the signed-in owner and wallet ID. The component retains an operation UUID for identical retries while mounted. Editing a wallet includes the loaded version. Confirmed changes invalidate the owner's wallet queries. Recheck history after reconnecting if a response was lost before navigating away.
+
+Lists and history come from database projections. All monetary values cross the API as signed centavo strings. The client parses decimal inputs exactly, previews amounts and formats bigint values. PostgreSQL alone derives wallet balances, including backdated activity. The history list currently loads all wallet entries and filters dates in memory. Add cursor pagination before high-volume transaction entry.
+
 ## Extension rules
 
 Create one feature folder per accepted vertical slice. Keep route components focused on composition. Add feature-local validation, data access, view models and tests as needed. Share domain rules for money and periods only after their first use. Keep transport and database types behind typed adapters.

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
+import { walletStore } from '@/features/accounts/store'
 
 export type Profile = Database['api']['Views']['profiles']['Row']
 
@@ -83,6 +84,7 @@ export function createIdentity(url: string, key: string) {
   }
   return {
     exchange,
+    wallets: walletStore(client),
     canReset: () => recovering,
     subscribe(notify: (user: string | null) => void) {
       let active = true

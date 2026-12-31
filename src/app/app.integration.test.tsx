@@ -16,6 +16,7 @@ function open(path = '/') {
           time_zone: 'Asia/Manila',
         }}
         onSignOut={() => {}}
+        wallets={{ list: vi.fn(), history: vi.fn(), save: vi.fn() }}
       />
     </MemoryRouter>,
   )

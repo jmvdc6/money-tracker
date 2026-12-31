@@ -1,12 +1,19 @@
 # Money Tracker
 
-A mobile-first personal finance tracker for manual entry. Phase 2 adds local email registration, confirmation, password recovery and private profiles to the responsive Home and Settings screens. The database enforces balanced journal entries. Wallets, transaction entry and offline access are still planned. Use synthetic data only.
+A mobile-first personal finance tracker for manual entry. Sign in and open Accounts to create a PHP wallet, enter its opening balance, organize groups and review balance history. Record corrections for a specific day or archive and restore a zero-balance wallet. Daily transaction entry, dashboard totals and offline access are still planned. Use synthetic data only.
 
-[Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Phone](tests/e2e/visual.spec.ts-snapshots/home-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/home-820-light-chromium-linux.png) · [Desktop in dark mode](tests/e2e/visual.spec.ts-snapshots/home-1440-dark-chromium-linux.png)
+[Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Tablet](tests/e2e/visual.spec.ts-snapshots/accounts-820-dark-chromium-linux.png) · [Desktop](tests/e2e/visual.spec.ts-snapshots/accounts-1440-light-chromium-linux.png)
 
 ## Hosted development on this Mac
 
 Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits until after Phase 6.
+
+### Try the account workflow
+
+1. Register using your Supabase team email and a unique test password. Open the confirmation link in the same browser. The hosted email provider restricts recipients and rate limits delivery. See the [hosted guide](docs/HOSTED_SUPABASE.md).
+2. Open **Accounts → Add account**. Try Cash with ₱500 and Credit card with ₱100 owed. The card displays −₱100. Mark liquid wallets for inclusion in the future available-balance calculation.
+3. Select the cash wallet. **Correct balance** records a new adjustment to the closing balance on that day. A backdated correction also affects every subsequent balance. Filter history by date to check the result.
+4. Correct the balance to zero and choose **Archive account**. Restore it from the Archived list. The full history stays intact.
 
 ## Local setup
 

@@ -49,3 +49,37 @@ for (const [width, height, colorScheme] of [
     })
   })
 }
+
+for (const [width, height, colorScheme] of [
+  [390, 844, 'light'],
+  [820, 1180, 'dark'],
+  [1440, 900, 'light'],
+] as const) {
+  test('accounts ' + width, async ({ page }) => {
+    const user = await confirmedUser()
+    for (const [name, kind, amount, available] of [
+      ['Daily cash', 'cash', '230050', true],
+      ['Main bank', 'bank', '4350000', true],
+      ['Travel card', 'credit_card', '-375025', false],
+      ['Emergency fund', 'savings', '1200000', false],
+    ] as const) {
+      const { error } = await user.client.rpc('wallet_command', {
+        operation: crypto.randomUUID(),
+        request: { action: 'create', name, kind, amount, available, date: '2025-01-01' },
+      })
+      expect(error).toBeNull()
+    }
+    await login(page, user.account)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/accounts')
+    await expect(page.getByText('Travel card')).toBeVisible()
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    await expect(page).toHaveScreenshot('accounts-' + width + '-' + colorScheme + '.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.001,
+    })
+  })
+}

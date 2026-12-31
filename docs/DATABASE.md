@@ -13,6 +13,16 @@ The [first migration](../supabase/migrations/20261230000100_identity_and_journal
 
 The remaining sections specify the full design. Wallet commands, receipts, corrections, mutable preferences and reporting belong to subsequent phases.
 
+## Phase 3 wallets
+
+The [wallet migration](../supabase/migrations/20261231010000_wallets.sql) adds four RLS tables. Apply the [identity helper migration](../supabase/migrations/20261231010100_wallet_identity.sql) immediately afterward. The managed Auth schema restricts delegation of schema privileges. The second migration binds the call to `auth.uid()` at function definition time and keeps the caller's identity checks.
+
+- `ledger.wallets` attaches metadata to an owner-qualified ledger account. Each owner has unique case-insensitive names, including archived names. A group is a label. Fixed kinds cover cash, bank, e-wallet, savings, credit card, time deposit and investment. Custom labels in `wallet_types` have a fixed asset or liability class.
+- `api.wallet_command` takes an operation UUID and JSON command. Its private non-login writer uses a fixed search path, scoped permissions and RLS. The command locks the operation, checks the owner's fingerprint in `wallet_receipts`, locks the wallet for changes and verifies its version. Successful retries return the same ID. A changed request with an existing key fails.
+- `api.wallet_list` and `api.wallet_history` return owner-only projections from signed postings. Nonzero opening entries offset opening equity. Zero openings appear in history without zero postings. Corrections target the end of the chosen local day and post the difference against adjustment equity. Later entries are preserved. Neither event touches income or expense. Credit card opening debt is entered as a positive magnitude and sent as a negative position.
+- Archiving requires a zero balance and no active `wallet_schedule_links`. Phase 9 will populate these links for active schedules under the same wallet lock. The inclusion flag is limited to eligible assets. The aggregate available balance comes in Phase 6.
+- Run [wallet SQL tests](../supabase/tests/wallets.sql) in the local stack and the [read-only audit](../supabase/checks/hosted-wallets.sql) after an approved migration. Expect four protected wallet tables, three public invoker functions, two scoped definer functions, zero invalid archives and zero misclassified lines. On failure stop wallet commands, reconcile receipts and journal lines and use a reviewed forward repair. Never roll back a financial correction by editing postings.
+
 ## Access and migration contract
 
 | Caller                     | Read access                                                                   | Write access                                                                                                      |
