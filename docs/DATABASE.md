@@ -43,6 +43,16 @@ The [activity migration](../supabase/migrations/20261231203000_activity.sql) add
 - Activity lists the current revision with date, note and label search, owner-scoped filters and a stable cursor. Detail exposes the complete revision history. Wallet history sums all postings, including reversals. The list's daily wallet movement is the sum for matching active transactions and the selected wallet scope. It is separate from cash flow reporting.
 - Before an approved hosted migration, verify the exact target, dry-run scope and tested restore. After applying, compare the pre-migration wallet balances and records, run the [integrity audit](../supabase/checks/hosted-activity.sql) and verify rollback-only fixtures if approved. If an integrity check fails, pause posting and review a forward repair that preserves journal rows.
 
+## Phase 6 overview and export
+
+The [overview migration](../supabase/migrations/20270101001000_overview.sql) adds read-only API functions for the overview, contributing records and personal download. The non-login reader has owner-scoped SELECT policies and zero write grants on ledger tables. The migration makes no changes to ledger rows.
+
+- Today's positions sum wallet postings through the end of the current Manila day. Available balance includes eligible selected active wallets. Assets and liabilities follow the actual sign of each position. Net worth includes every owned wallet position.
+- For the selected month, day and category buckets sum signed income and expense postings, including credits and reversals. Category groups use historical root IDs and names. Month-to-date ends at the current Manila day. The drill-down uses the same ledger functions as each monthly figure and the charts.
+- Cash covers cash, bank, e-wallet and savings wallets. Internal transfers cancel. Fees are operating movements if cash funded them. Principal movements distinguish credit card, financing, investing and other transfers. Opening balances and wallet adjustments appear separately in the cash bridge. Opening cash plus net movement and adjustments equals closing cash.
+- The basic export contains a consistent snapshot of the owner's profile, wallets, classification and journal data. Amounts remain exact centavo strings. It excludes Auth and receipt data. The export fails above 5,000 records so the MVP download does not silently truncate data.
+- Before a hosted migration, compare the verified target and preview with the approved file. The local rebuild and restore compare original wallet, journal and label rows plus report totals and scoped audits. After approval, run the [read-only audit](../supabase/checks/hosted-overview.sql) and authorized [rollback tests](../supabase/tests/overview.sql). If a report fails reconciliation, review a forward repair and preserve the posted ledger.
+
 ## Access and migration contract
 
 | Caller                     | Read access                                                                   | Write access                                                                                                      |

@@ -1,5 +1,16 @@
 # Progress
 
+## 1 January 2027 · Phase 6 overview and MVP
+
+**Implemented locally.** The overview and export read the journal via the Phase 6 migration. The dedicated Liquid Glass-inspired redesign follows MVP verification and precedes release.
+
+- Home shows current positions and monthly income, spending, cash movement, signed category totals, recent activity and contributing records. The chart uses the exact daily values from the same monthly SQL queries. Month selection leaves today's wallet balances unchanged.
+- Settings shows the PHP and Manila defaults and controls device-level display masking. The owner can download versioned JSON with preserved journal history and exact centavo strings. The initial export limit is 5,000 records.
+- Corrected the arithmetic in the original walkthrough. Opening with ₱1,000, receiving ₱500 and spending ₱120 leaves ₱1,380 in total. A ₱200 transfer leaves ₱1,180 in the source wallet and ₱200 in the destination. Editing spending to ₱110 gives ₱1,390. Dashboard, wallet, cash and journal tests assert those figures.
+- Rehearsed an upgrade from Phase 5 with an existing wallet and expense. Wallet balances, journal rows and classification snapshots were unchanged. Restoring the fixture reproduced the 14,000-centavo wallet, 1,000-centavo expense, chart source totals, drill records and export counts.
+- The fresh database rebuild, generated type comparison, SQL policy tests, 90 browser cases across Chromium, Firefox and WebKit, and 21 visual comparisons passed. The pinned frozen install, dependency audit, 32 unit tests, five integration tests, formatting, lint, strict TypeScript and production build also passed.
+- A read-only preview found only `20270101001000_overview.sql` on `etpnskvitcoczngpfuve`. The existing journal and activity audits passed. Hosted migration and rollback verification require explicit approval.
+
 ## 31 December 2026 · Phase 5 transactions
 
 **Implemented and verified on the Money Tracker Free development project.** Phase 6 requires separate approval.

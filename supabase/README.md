@@ -80,6 +80,11 @@ alter function ledger.activity_command(uuid,jsonb) owner to money_activity_write
 alter function ledger.activity_list(jsonb) owner to money_activity_writer;
 alter function ledger.activity_detail(uuid) owner to money_activity_writer;
 revoke create on schema ledger from money_activity_writer;
+grant create on schema ledger to money_overview_reader;
+alter function ledger.overview(date) owner to money_overview_reader;
+alter function ledger.overview_detail(date,text,uuid,text,integer) owner to money_overview_reader;
+alter function ledger.personal_export() owner to money_overview_reader;
+revoke create on schema ledger from money_overview_reader;
 create trigger money_profile_created after insert on auth.users
   for each row execute function ledger.create_profile();
 create trigger money_profile_seed_categories after insert on auth.users
@@ -116,6 +121,9 @@ select jsonb_array_length(api.wallet_list()),api.wallet_list()->0->>'balance';
 select jsonb_array_length(api.label_list());
 select api.activity_list('{}')->>'count';
 select api.activity_detail((api.activity_list('{}')->'rows'->0->>'id')::uuid)->'current'->'payload'->>'amount';
+select api.overview('2025-01-01')->>'available',api.overview('2025-01-01')->>'expenses';
+select api.overview_detail('2025-01-01','expenses')->>'total';
+select api.personal_export()->'counts';
 rollback;
 SQL
 psql -XqAt -v ON_ERROR_STOP=1 "$db" -f "$work/check.sql" > "$work/before"
@@ -124,6 +132,6 @@ cmp "$work/before" "$work/after"
 printf 'Matched. Inspect results in %s/after for %s\n' "$work" "$dest"
 ```
 
-Require identical results, zero net postings, matching per-account totals, 16 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group and tag snapshot. Dispose of the test environment and its scratch data after review.
+Require identical results, zero net postings, matching per-account totals, 16 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group, tag snapshot, overview, spending drill and export counts. Dispose of the test environment and its scratch data after review.
 
 This rehearsal excludes passwords, sessions, hosted Auth recovery and cross-cluster role creation. Before any real migration, follow the [operational backup policy](../docs/planning/assurance.md#portability-backup-and-recovery). Verify the separate project, assigned operator, identity recovery path, checksums and encrypted off-site storage. Keep all backups and extracted SQL outside the repository and CI.

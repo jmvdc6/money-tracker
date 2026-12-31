@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Plan approved on 30 December 2026. Phases 1–5 are complete and verified on the dedicated Supabase Free development project. Phase 6 requires separate approval. Configure Cloudflare Pages after Phase 6 MVP acceptance. See [progress](PROGRESS.md) for evidence and limitations.
+Plan approved on 30 December 2026. Phases 1–5 are complete and verified on the dedicated Supabase Free development project. Phase 6 implementation and GitHub push are authorized. Hosted database migrations require explicit approval. The dedicated Liquid Glass-inspired redesign follows Phase 6. Cloudflare Pages configuration and deployment await that redesign and release approval. See [progress](PROGRESS.md) for evidence and limitations.
 
 ## Delivery sequence
 
@@ -27,4 +27,4 @@ One reviewed phase per approval. Each row inherits the [quality checks](planning
 
 ### MVP acceptance walkthrough
 
-On a phone, register and confirm, select PHP and Manila, open a wallet with ₱1,000 and another with zero. Record ₱500 of income. Spend ₱120 split between food (₱90) and travel (₱30). Transfer ₱200 to the second wallet. Expect ₱1,180 across both, ₱980 and ₱200 respectively, ₱500 income, ₱120 spending and ₱380 net cash inflow. Change travel to ₱20 and the expense total to ₱110. Both the wallet total and net worth become ₱1,190. Check the original in history, mask amounts, reload, export and sign out. A second user sees none of these records.
+On a phone, register and confirm, select PHP and Manila, open a wallet with ₱1,000 and another with zero. Record ₱500 of income. Spend ₱120 split between food (₱90) and travel (₱30). Transfer ₱200 to the second wallet. Expect ₱1,380 across both, ₱1,180 and ₱200 respectively, ₱500 income, ₱120 spending and ₱380 net cash inflow. Change travel to ₱20 and the expense total to ₱110. Both the wallet total and net worth become ₱1,390. Check the original in history, mask amounts, reload, export and sign out. A second user sees none of these records.

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
-import { dayLabel, pesos } from '@/features/accounts/model'
+import { dayLabel } from '@/features/accounts/model'
+import { Amount } from '@/components/ui/amount'
 import { isMovement, kindNames, type Command, type Detail, type Revision } from './model'
 
 function LineSummary({ entry }: { entry: Revision }) {
@@ -17,7 +18,9 @@ function LineSummary({ entry }: { entry: Revision }) {
                 {item.name}
                 {item.group !== item.name ? ' · ' + item.group : ''}
               </span>
-              <strong>{pesos(item.amount)}</strong>
+              <strong>
+                <Amount value={item.amount} />
+              </strong>
             </li>
           ))}
         </ul>
@@ -70,13 +73,17 @@ export function ActivityDetail({
               {detail.voided ? 'Voided · ' : ''}
               {dayLabel(detail.current.date)}
             </p>
-            <p className="mt-2 text-4xl font-semibold">{pesos(data.amount)}</p>
+            <p className="mt-2 text-4xl font-semibold">
+              <Amount value={data.amount} />
+            </p>
             <p className="mt-2">
               {data.walletName}
               {data.destinationName ? ' → ' + data.destinationName : ''}
             </p>
             {isMovement(detail.kind) && data.fee !== '0' && (
-              <p className="mt-1 text-sm">Fee {pesos(data.fee)}</p>
+              <p className="mt-1 text-sm">
+                Fee <Amount value={data.fee} />
+              </p>
             )}
             {data.note && <p className="mt-4 whitespace-pre-wrap">{data.note}</p>}
           </div>
@@ -118,8 +125,13 @@ export function ActivityDetail({
                     <p className="text-sm">
                       {data.walletName}
                       {data.destinationName ? ' and ' + data.destinationName : ''} ·{' '}
-                      {pesos(data.amount)}
-                      {data.fee !== '0' ? ' plus ' + pesos(data.fee) + ' fee' : ''}
+                      <Amount value={data.amount} />
+                      {data.fee !== '0' && (
+                        <>
+                          {' '}
+                          plus <Amount value={data.fee} /> fee
+                        </>
+                      )}
                     </p>
                     {error && (
                       <p role="alert" className="text-expense">
@@ -180,7 +192,9 @@ export function ActivityDetail({
                       {kindNames[link.kind]} · {dayLabel(link.date)}
                       {link.voided ? ' · Voided' : ''}
                     </span>
-                    <strong>{pesos(link.amount)}</strong>
+                    <strong>
+                      <Amount value={link.amount} />
+                    </strong>
                   </Link>
                 ))}
               </section>
@@ -201,7 +215,9 @@ export function ActivityDetail({
                       : 'Posting'}{' '}
                   · {dayLabel(entry.date)}
                 </h2>
-                <span>{pesos(entry.payload.amount)}</span>
+                <span>
+                  <Amount value={entry.payload.amount} />
+                </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {entry.payload.walletName}

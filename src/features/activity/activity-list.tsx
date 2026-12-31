@@ -10,7 +10,8 @@ import {
   Search,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { dayLabel, parseAmount, pesos, type Wallet } from '@/features/accounts/model'
+import { dayLabel, parseAmount, type Wallet } from '@/features/accounts/model'
+import { Amount } from '@/components/ui/amount'
 import type { Label } from '@/features/classification/model'
 import { Field, fieldClass } from './entry-form'
 import { activityKind, isMovement, kindNames, type Cursor, type Filters, type Row } from './model'
@@ -22,7 +23,9 @@ function Day({ date, rows }: { date: string; rows: Row[] }) {
     <section>
       <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">{dayLabel(date)}</h2>
-        <p className="text-sm text-muted-foreground">Wallet movement {pesos(change)}</p>
+        <p className="text-sm text-muted-foreground">
+          Wallet movement <Amount value={change} />
+        </p>
       </header>
       <ul className="divide-y rounded-panel border bg-card">
         {rows.map((row) => {
@@ -53,7 +56,7 @@ function Day({ date, rows }: { date: string; rows: Row[] }) {
                     'ml-auto tabular-nums' + (row.kind === 'expense' ? ' text-expense' : '')
                   }
                 >
-                  {pesos(row.amount)}
+                  <Amount value={row.amount} />
                 </strong>
               </Link>
             </li>

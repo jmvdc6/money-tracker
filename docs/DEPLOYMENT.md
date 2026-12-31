@@ -1,6 +1,6 @@
 # Delivery and hosting
 
-Use a dedicated Supabase Free project for [hosted development](HOSTED_SUPABASE.md) with the frontend served on this Mac. Keep automated fixture databases isolated. Cloudflare Pages is confirmed for frontend hosting. Defer its configuration until after the Phase 6 MVP is ready. No deployment is authorized.
+Use a dedicated Supabase Free project for [hosted development](HOSTED_SUPABASE.md) with the frontend served on this Mac. Keep automated fixture databases isolated. Cloudflare Pages is confirmed for frontend hosting. Configure it after the dedicated Liquid Glass-inspired redesign that follows Phase 6 and only with release approval.
 
 ## Reproducibility
 

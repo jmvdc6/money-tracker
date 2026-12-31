@@ -16,6 +16,7 @@ import {
   Clock3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Amount } from '@/components/ui/amount'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { AccountForm } from './account-form'
@@ -25,7 +26,6 @@ import {
   defaultGroup,
   historyTitles,
   kinds,
-  pesos,
   today,
   type Command,
   type HistoryItem,
@@ -151,7 +151,7 @@ function List({ items, archived }: { items: Wallet[]; archived: boolean }) {
                             BigInt(w.balance) < 0n && 'text-expense',
                           )}
                         >
-                          {pesos(w.balance)}
+                          <Amount value={w.balance} />
                         </strong>
                         <ChevronRight
                           className="shrink-0 text-muted-foreground"
@@ -207,10 +207,11 @@ function History({ items }: { items: HistoryItem[] }) {
               </div>
               <div className="ml-auto text-right">
                 <p className="font-semibold">
-                  {BigInt(item.change) > 0n ? '+' : ''}
-                  {pesos(item.change)}
+                  <Amount value={item.change} plus />
                 </p>
-                <p className="text-sm text-muted-foreground">Balance {pesos(item.balance)}</p>
+                <p className="text-sm text-muted-foreground">
+                  Balance <Amount value={item.balance} />
+                </p>
               </div>
             </li>
           ))}
@@ -237,6 +238,7 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
     },
     onSuccess: async (saved, request) => {
       await cache.invalidateQueries({ queryKey: [owner, 'wallets'] })
+      await cache.invalidateQueries({ queryKey: [owner, 'overview'] })
       setConfirm(false)
       void navigate(request.action === 'archive' ? '/accounts/archived' : '/accounts/' + saved, {
         replace: true,
@@ -295,7 +297,9 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
                 <h1 className="text-2xl font-semibold">{w.name}</h1>
               </div>
             </div>
-            <p className="mt-6 text-3xl font-semibold tracking-tight">{pesos(w.balance)}</p>
+            <p className="mt-6 text-3xl font-semibold tracking-tight">
+              <Amount value={w.balance} />
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">{breakdown(w)}</p>
             <p className="mt-4 text-sm">Opened {dayLabel(w.openedOn)}</p>
           </div>

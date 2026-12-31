@@ -1,10 +1,35 @@
 import { test, expect } from '@playwright/test'
 import { confirmedUser, login, type credentials } from './local'
 import { activityFixture } from './activity-fixture'
+import { chooseJanuary, overviewFixture } from './overview-fixture'
 let account: ReturnType<typeof credentials>
 test.beforeAll(async () => {
   account = (await confirmedUser()).account
 })
+
+for (const [width, height, colorScheme] of [
+  [390, 844, 'light'],
+  [820, 1180, 'dark'],
+  [1440, 900, 'light'],
+] as const) {
+  test('overview ' + width, async ({ page }) => {
+    const user = await confirmedUser()
+    await overviewFixture(user)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await login(page, user.account)
+    await chooseJanuary(page)
+    await expect(page.getByTestId('available-balance')).toHaveText('₱1,380.00')
+    await page.mouse.move(0, 0)
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    await expect(page).toHaveScreenshot('overview-' + width + '-' + colorScheme + '.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.001,
+    })
+  })
+}
 
 for (const [width, height, colorScheme] of [
   [390, 844, 'light'],

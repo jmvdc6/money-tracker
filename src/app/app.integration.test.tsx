@@ -1,26 +1,39 @@
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { App } from './app'
 import { usePreferences } from '@/features/settings/preferences'
 
 function open(path = '/') {
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <App
-        profile={{
-          user_id: 'synthetic',
-          currency: 'PHP',
-          locale: 'en-PH',
-          minor_digits: 2,
-          time_zone: 'Asia/Manila',
-        }}
-        onSignOut={() => {}}
-        wallets={{ list: vi.fn(), history: vi.fn(), save: vi.fn() }}
-        labels={{ list: vi.fn(), save: vi.fn() }}
-        activity={{ list: vi.fn(), detail: vi.fn(), save: vi.fn() }}
-      />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App
+          profile={{
+            user_id: 'synthetic',
+            currency: 'PHP',
+            locale: 'en-PH',
+            minor_digits: 2,
+            time_zone: 'Asia/Manila',
+          }}
+          onSignOut={() => {}}
+          wallets={{ list: vi.fn(), history: vi.fn(), save: vi.fn() }}
+          labels={{ list: vi.fn(), save: vi.fn() }}
+          activity={{ list: vi.fn(), detail: vi.fn(), save: vi.fn() }}
+          overview={{
+            report: vi.fn().mockResolvedValue({
+              walletCount: 0,
+              recent: [],
+              cash: { adjustments: '0' },
+              netWorth: '0',
+            }),
+            detail: vi.fn(),
+            download: vi.fn(),
+          }}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -55,7 +68,7 @@ it('remains usable with storage disabled', async () => {
 
 it('opens an accessible preview explanation without a backend', async () => {
   open('/home')
-  fireEvent.click(screen.getByRole('button', { name: 'About this app' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'About this app' }))
   const dialog = await screen.findByRole('dialog', { name: 'About Money Tracker' })
   fireEvent.click(within(dialog).getByRole('button', { name: 'Got it' }))
   expect(screen.queryByRole('dialog')).toBeNull()

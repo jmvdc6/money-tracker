@@ -2,17 +2,20 @@ import { lazy, useEffect, useRef, useState } from 'react'
 import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import type { ActivityStore } from '@/features/activity/store'
+import type { OverviewStore } from '@/features/overview/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet, ReceiptText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Home } from '@/features/home/home'
+import { OverviewHome } from '@/features/overview/overview'
 import { Appearance } from '@/features/settings/appearance'
+import { AccountSettings } from '@/features/settings/account-settings'
 import { cn } from '@/lib/utils'
 
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
 const Activity = lazy(() => import('@/features/activity/activity'))
+const PersonalExport = lazy(() => import('@/features/overview/export'))
 const items = [
   { to: '/home', icon: House, label: 'Home' },
   { to: '/transactions', icon: ReceiptText, label: 'Activity' },
@@ -75,12 +78,14 @@ export function App({
   wallets,
   labels,
   activity,
+  overview,
 }: {
   profile: Profile
   onSignOut: () => void
   wallets: WalletStore
   labels: LabelStore
   activity: ActivityStore
+  overview: OverviewStore
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
@@ -123,7 +128,8 @@ export function App({
               element={<Accounts owner={profile.user_id} store={wallets} />}
             />
             <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<Home profile={profile} />} />
+            <Route path="/home" element={<OverviewHome profile={profile} store={overview} />} />
+            <Route path="/data/export" element={<PersonalExport store={overview} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
             <Route
               path="/settings/categories"
@@ -146,6 +152,7 @@ export function App({
               element={
                 <>
                   <Appearance />
+                  <AccountSettings profile={profile} />
                   <section className="mt-8 max-w-2xl">
                     <h2 className="mb-3 text-xl font-semibold">Classification</h2>
                     <div className="flex flex-wrap gap-4">

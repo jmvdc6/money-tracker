@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { usePrivacy } from '@/features/settings/privacy'
 import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import { ActivityDetail } from './activity-detail'
@@ -25,6 +26,7 @@ function Screen({
 }) {
   const [, , id, action, extra] = route.split('/')
   const cache = useQueryClient()
+  const { masked, setMasked } = usePrivacy()
   const navigate = useNavigate()
   const operation = useRef<{ key: string; input: string } | null>(null)
   const isNew = id === 'new' && !action
@@ -61,6 +63,7 @@ function Screen({
         cache.invalidateQueries({ queryKey: [owner, 'activity'] }),
         cache.invalidateQueries({ queryKey: [owner, 'wallets'] }),
         cache.invalidateQueries({ queryKey: [owner, 'labels'] }),
+        cache.invalidateQueries({ queryKey: [owner, 'overview'] }),
       ])
       void navigate('/transactions/' + saved, { replace: true })
     },
@@ -97,6 +100,19 @@ function Screen({
       <ActivityList owner={owner} store={store} wallets={walletList.data} labels={labels.data} />
     )
   if (form && walletList.data && labels.data) {
+    if (masked && (action === 'edit' || action === 'refund'))
+      return (
+        <section>
+          <h1 className="text-2xl font-semibold">Amounts are masked</h1>
+          <p className="mt-2 text-muted-foreground">This form includes saved amounts.</p>
+          <Button className="mt-4" onClick={() => setMasked(false)}>
+            Show amounts
+          </Button>
+          <Button asChild variant="ghost" className="ml-3">
+            <Link to={'/transactions/' + id}>Back to transaction</Link>
+          </Button>
+        </section>
+      )
     const detail = transaction.data
     if (
       detail &&

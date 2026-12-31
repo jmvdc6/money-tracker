@@ -4,10 +4,15 @@ import { BrowserRouter } from 'react-router'
 import { Root } from './app/root'
 import { configuredIdentity } from './features/auth/service'
 import { watchTheme } from './features/settings/preferences'
+import { watchPrivacy } from './features/settings/privacy'
 import './styles/app.css'
 
 const dispose = watchTheme()
-import.meta.hot?.dispose(dispose)
+const disposePrivacy = watchPrivacy()
+import.meta.hot?.dispose(() => {
+  dispose()
+  disposePrivacy()
+})
 const root = document.getElementById('root')
 if (!root) throw Error('Missing root')
 createRoot(root).render(

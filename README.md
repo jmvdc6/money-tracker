@@ -1,12 +1,12 @@
 # Money Tracker
 
-A mobile-first personal finance tracker for manual entry. Open Accounts to set up PHP wallets and Activity to record expenses, income, transfers and card payments. Wallet balances and history come from the journal. Use synthetic data only.
+A mobile-first personal finance tracker for manual entry. Open Accounts to set up PHP wallets and Activity to record expenses, income, transfers and card payments. Home shows ledger-derived balances and monthly figures with charts and contributing records. Use synthetic data only.
 
 [Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Activity on phone](tests/e2e/visual.spec.ts-snapshots/activity-390-light-chromium-linux.png)
 
 ## Hosted development on this Mac
 
-Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits until after Phase 6.
+Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits for the dedicated Liquid Glass-inspired redesign and release approval.
 
 ### Try the account workflow
 
@@ -27,6 +27,13 @@ Open **Settings → Categories** for editable income and expense defaults. Use t
 4. Use **Edit transaction**, **Void transaction** or **Restore transaction** and inspect **View history**. These actions add journal records and preserve the original posting. Use the Activity date, wallet, type, category, tag and amount filters to find entries.
 
 Transaction entry requires the Phase 5 migration. It has been applied and verified on the dedicated Money Tracker Free development project.
+
+### Review the overview and download your data
+
+- Home shows today's available balance, assets, liabilities and net worth. Choose a month for income, spending and cash movement. Select a figure or spending category to see its contributing records. The daily chart has an exact-value table.
+- Use **Mask amounts** on Home or in Settings to hide saved amounts and charts on this device. Settings also shows the PHP and Manila workspace defaults.
+- Open **Settings → Download personal data** for owner-only JSON with original and reversed entries. This MVP download contains unmasked amounts in centavos and supports up to 5,000 records.
+- The overview and download require the Phase 6 migration. Until that migration is approved and applied, use the disposable local stack to verify these screens.
 
 ## Local setup
 

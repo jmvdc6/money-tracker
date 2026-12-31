@@ -60,6 +60,7 @@ function Authorized({
           wallets={identity.wallets}
           labels={identity.labels}
           activity={identity.activity}
+          overview={identity.overview}
           onSignOut={leave}
         />
       </Suspense>

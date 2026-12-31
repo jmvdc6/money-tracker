@@ -6,7 +6,7 @@ Use exact repository Node and pnpm pins. Use pnpm only, review engines, peers an
 
 Use strict TypeScript, typed feature boundaries, accessible semantic controls and shared tokens. Keep route components thin. Validate input at both boundaries. Use integer money, balanced append-only postings and idempotent commands. Never derive balances from UI state.
 
-Keep secrets, private financial data, real dumps and banking credentials out of client code, logs, tests and Git. Enforce grants, RLS and ownership for every user object. Follow docs/HOSTED_SUPABASE.md for manual development. Verify the dedicated Money Tracker Free project reference before any remote action. Keep automated fixtures local. Never target Little Chasen POS. Configure Cloudflare Pages only after Phase 6.
+Keep secrets, private financial data, real dumps and banking credentials out of client code, logs, tests and Git. Enforce grants, RLS and ownership for every user object. Follow docs/HOSTED_SUPABASE.md for manual development. Verify the dedicated Money Tracker Free project reference before any remote action. Keep automated fixtures local. Never target Little Chasen POS. Configure Cloudflare Pages only after the post-Phase 6 Liquid Glass-inspired redesign and explicit release approval.
 
 Add ordered migrations and policy tests for every schema change. Review forward recovery and backup plans, rebuild a disposable local database, regenerate types and reconcile before requesting remote approval. Never change applied migration history. Obtain explicit approval for remote migrations, destructive operations and production deployments.
 

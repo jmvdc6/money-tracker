@@ -1,5 +1,12 @@
 # Decisions
 
+## 1 January 2027 · Overview and MVP
+
+- Keep the workload read-only and calculate figures from postings. Align the daily and category charts, summary cards and drill-downs with the same database functions.
+- Define cash as cash, bank, e-wallet and savings wallets, independent of the available-balance toggle. Separate opening and adjustment entries in the cash bridge.
+- Build charts from CSS and keep the pinned dependencies. Keep the current visual system until the separate Liquid Glass-inspired redesign.
+- Keep display masking on the device and cap the owner-only MVP download at 5,000 records. Complete portability remains Phase 12.
+
 ## 31 December 2026 · Transactions
 
 - Keep one current revision pointer beside immutable journal postings and metadata. Use signed reversals and a new posting for edits, and a new posting to restore a voided transaction.

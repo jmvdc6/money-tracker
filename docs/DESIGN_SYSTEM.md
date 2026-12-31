@@ -4,6 +4,8 @@ Use native system typography and a single restrained teal accent. Typography, wh
 
 ## Current components
 
+- On Home, label current balances as Today and show the selected month above period totals. Give the main figures clear interactive targets for drill-down. Charts use signed bars plus exact daily amounts and remain hidden while masking is active.
+
 - Classification uses expense and income filters, a search field, explicit usage counts and indented subcategory rows. The inline form focuses its name field and shows a matching name before submission. Use clear edit, archive and restore controls. Keep active and archived labels discoverable separately.
 
 - Accounts uses active and archived links and named groups. Keep the balance aligned to the right with a visible minus sign for debt. Detail shows the position and inclusion rule. History pairs each signed movement with its running balance and date. Forms preview the signed opening effect. Require explicit archive and restore confirmation and explain any disabled archive button.

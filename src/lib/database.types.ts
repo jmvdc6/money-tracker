@@ -38,6 +38,18 @@ export type Database = {
       activity_list: { Args: { filters: Json }; Returns: Json }
       label_command: { Args: { operation: string; request: Json }; Returns: string }
       label_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      overview: { Args: { month_start: string }; Returns: Json }
+      overview_detail: {
+        Args: {
+          category_id?: string
+          category_name?: string
+          metric: string
+          month_start: string
+          page_no?: number
+        }
+        Returns: Json
+      }
+      personal_export: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_history: { Args: { wallet_id: string }; Returns: Json }
       wallet_list: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -741,6 +753,61 @@ export type Database = {
       list_labels: { Args: Record<PropertyKey, never>; Returns: Json }
       lock_activity_wallets: { Args: { wallet_ids: string[] }; Returns: undefined }
       lock_labels: { Args: { owner_id: string }; Returns: undefined }
+      overview: { Args: { month_start: string }; Returns: Json }
+      overview_cash: {
+        Args: { from_day: string; owner_id: string; until_day: string }
+        Returns: {
+          amount: number
+          bucket: string
+          day: string
+          entry_id: string
+          label: string
+          recorded_at: string
+          reversal: boolean
+          transaction_id: string
+        }[]
+      }
+      overview_detail: {
+        Args: {
+          group_id: string
+          group_name: string
+          metric: string
+          month_start: string
+          page_no: number
+        }
+        Returns: Json
+      }
+      overview_income_expense: {
+        Args: { from_day: string; owner_id: string; until_day: string }
+        Returns: {
+          amount: number
+          category_id: string
+          category_name: string
+          day: string
+          entry_id: string
+          kind: string
+          label: string
+          line_no: number
+          recorded_at: string
+          reversal: boolean
+          root_id: string
+          root_name: string
+          transaction_id: string
+        }[]
+      }
+      overview_month: { Args: { month_start: string; today: string }; Returns: string }
+      overview_positions: {
+        Args: { before_day: string; owner_id: string }
+        Returns: {
+          archived: boolean
+          available: boolean
+          balance: number
+          id: string
+          in_cash: boolean
+          name: string
+        }[]
+      }
+      personal_export: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
       wallet_read: { Args: { wallet_id: string }; Returns: Json }

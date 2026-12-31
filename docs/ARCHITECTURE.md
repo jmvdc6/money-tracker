@@ -33,6 +33,12 @@ The Activity routes use a typed data adapter for filtered lists, transaction det
 
 Every write uses a stable operation ID for same-input retries while the editor is open. Successful commands invalidate the owner's activity, wallet and label queries. Refocusing a visible tab refreshes server balances. The browser does not add amounts to wallet state optimistically. Dashboard totals remain part of Phase 6.
 
+## Overview and privacy
+
+Home keeps today's positions distinct from the month selector. All amounts, chart rows and drill records come from the database. The presentation scales bigint values into bounded chart coordinates and provides a table of exact daily amounts. Wallet and activity commands invalidate the overview queries. The originating journal records remain authoritative.
+
+Settings stores only the display masking flag on the device. Structured amounts are hidden across Home, Accounts and Activity. Chart shapes and tooltips are removed while masked. Forms that expose saved amounts ask the user to show them. Personal data download fetches the owner's authorized JSON on demand, uses a temporary browser object URL and releases it afterward.
+
 ## Extension rules
 
 Create one feature folder per accepted vertical slice. Keep route components focused on composition. Add feature-local validation, data access, view models and tests as needed. Share domain rules for money and periods only after their first use. Keep transport and database types behind typed adapters.

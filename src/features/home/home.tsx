@@ -54,7 +54,7 @@ function About() {
   )
 }
 
-export function Home({ profile }: { profile: Profile }) {
+export function Home({ profile, showOverview }: { profile: Profile; showOverview?: () => void }) {
   const mode = usePreferences((state) => state.mode)
   return (
     <>
@@ -74,7 +74,7 @@ export function Home({ profile }: { profile: Profile }) {
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild>
-              <Link to="/transactions/new">Add transaction</Link>
+              <Link to="/accounts/new">Add wallet</Link>
             </Button>
             <About />
           </div>
@@ -119,6 +119,11 @@ export function Home({ profile }: { profile: Profile }) {
           ))}
         </dl>
       </div>
+      {showOverview && (
+        <Button className="mt-4 px-3" variant="ghost" onClick={showOverview}>
+          View overview
+        </Button>
+      )}
     </>
   )
 }
