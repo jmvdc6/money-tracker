@@ -33,7 +33,7 @@ Transaction entry requires the Phase 5 migration. It has been applied and verifi
 - Home shows today's available balance, assets, liabilities and net worth. Choose a month for income, spending and cash movement. Select a figure or spending category to see its contributing records. The daily chart has an exact-value table.
 - Use **Mask amounts** on Home or in Settings to hide saved amounts and charts on this device. Settings also shows the PHP and Manila workspace defaults.
 - Open **Settings → Download personal data** for owner-only JSON with original and reversed entries. This MVP download contains unmasked amounts in centavos and supports up to 5,000 records.
-- The overview and download require the Phase 6 migration. Until that migration is approved and applied, use the disposable local stack to verify these screens.
+- The overview and download are available on the verified Money Tracker Free development project. The disposable local stack supports regression testing.
 
 ## Local setup
 

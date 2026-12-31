@@ -44,8 +44,12 @@ Use the [hosted settings file](../config/hosted/supabase/config.jsonc) for the d
 
 Treat the two wallet migrations as one approved change. Check the local rebuild and restore evidence, inspect an explicit-target dry run and confirm no unrelated migration, role file or seed would be applied. After applying, run the [read-only wallet audit](../supabase/checks/hosted-wallets.sql). Expect four restricted wallet tables, three guarded API functions, two scoped writer functions and zero invalid archives or misclassified lines. The [wallet SQL assertions](../supabase/tests/wallets.sql) create synthetic fixtures inside a transaction that ends in rollback. Run them on a verified disposable database or on the empty development project with explicit approval for the fixture transaction. Confirm the row counts are unchanged afterward.
 
+## Verify the overview migration
+
+Compare the exact migration dry run and pre-migration wallet balances and journal rows on the dedicated development project. After approval and application, run the [read-only overview audit](../supabase/checks/hosted-overview.sql). Expect three guarded API reads, three scoped reader functions, 12 owner policies and zero reader write grants. The [overview SQL assertions](../supabase/tests/overview.sql) reconcile wallet balances, monthly cash movement, daily chart totals and signed category drill records. They also check owner isolation and export counts and amounts. Run hosted fixtures only with explicit approval and confirm that post-rollback counts and digests equal the pre-test baseline.
+
 ## Cost and release controls
 
 Check [pricing](https://supabase.com/pricing) and organization Usage before onboarding and periodically during development. Stay below 500 MB database storage per project and the shared free quotas including 5 GB egress. Keep storage uploads, paid compute, branching, custom domains, paid mail, PITR and external services off. Use short manual sessions. Allow idle projects to pause after a week. Check status again after resuming. Keep encrypted backups outside the repository before later schema changes.
 
-Cloudflare Pages is the confirmed frontend host. Defer configuration until after Phase 6 MVP acceptance. A production backend, release credentials, migrations and deployment each need separate review.
+Cloudflare Pages is the confirmed frontend host. Defer configuration until after the dedicated Liquid Glass-inspired redesign and release approval. A production backend, release credentials, migrations and deployment each need separate review.

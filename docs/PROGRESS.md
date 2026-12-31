@@ -2,18 +2,21 @@
 
 ## 1 January 2027 · Phase 6 overview and MVP
 
-**Implemented locally.** The overview and export read the journal via the Phase 6 migration. The dedicated Liquid Glass-inspired redesign follows MVP verification and precedes release.
+**Implemented and verified on the Money Tracker Free development project.** The dedicated Liquid Glass-inspired redesign follows MVP verification and precedes release.
 
 - Home shows current positions and monthly income, spending, cash movement, signed category totals, recent activity and contributing records. The chart uses the exact daily values from the same monthly SQL queries. Month selection leaves today's wallet balances unchanged.
 - Settings shows the PHP and Manila defaults and controls device-level display masking. The owner can download versioned JSON with preserved journal history and exact centavo strings. The initial export limit is 5,000 records.
 - Corrected the arithmetic in the original walkthrough. Opening with ₱1,000, receiving ₱500 and spending ₱120 leaves ₱1,380 in total. A ₱200 transfer leaves ₱1,180 in the source wallet and ₱200 in the destination. Editing spending to ₱110 gives ₱1,390. Dashboard, wallet, cash and journal tests assert those figures.
 - Rehearsed an upgrade from Phase 5 with an existing wallet and expense. Wallet balances, journal rows and classification snapshots were unchanged. Restoring the fixture reproduced the 14,000-centavo wallet, 1,000-centavo expense, chart source totals, drill records and export counts.
 - The fresh database rebuild, generated type comparison, SQL policy tests, 90 browser cases across Chromium, Firefox and WebKit, and 21 visual comparisons passed. The pinned frozen install, dependency audit, 32 unit tests, five integration tests, formatting, lint, strict TypeScript and production build also passed.
-- A read-only preview found only `20270101001000_overview.sql` on `etpnskvitcoczngpfuve`. The existing journal and activity audits passed. Hosted migration and rollback verification require explicit approval.
+- Applied only the approved `20270101001000_overview.sql` to `etpnskvitcoczngpfuve` after matching the file checksum, migration history and dry run. The project had no persisted users or financial rows. Wallet balances and all 16 ledger table counts and digests matched before and after the migration.
+- Hosted core, wallet, classification, activity and overview SQL suites passed in rollback-only transactions. The overview fixture reconciled ₱1,380 in wallet balances and ₱380 in cash movement. The edit reconciled to ₱1,390 and ₱390 respectively. Category totals, daily chart buckets, drill records and the cash bridge also matched. Owner isolation, export counts, exact centavo strings and reversed entries passed. Every test rolled back to the pre-test baseline, with zero users or financial rows remaining.
+- The hosted audit confirmed RLS coverage across 16 private ledger tables, 12 scoped report policies, three guarded read endpoints and zero write grants for the report reader. Anonymous overview, drill and export requests each returned HTTP 401. Hosted schema type signatures matched the local types after accounting for generator differences.
+- The implementation was pushed in commit `d3193d8`. The [GitHub Quality run](https://github.com/jmvdc6/money-tracker/actions/runs/53007766703) passed for that commit. Node 22.24.0, pnpm 11.29.1 and dependency pins stayed unchanged.
 
 ## 31 December 2026 · Phase 5 transactions
 
-**Implemented and verified on the Money Tracker Free development project.** Phase 6 requires separate approval.
+**Implemented and verified on the Money Tracker Free development project.**
 
 - Activity supports income, expense, transfers with fees, card payments, splits, inline categories, tags, dates and notes. It includes searchable filterable lists, date groups, cursor pagination and revision history.
 - Edits post reversals and replacements. Void and restore preserve journal and classification history. Refunds and reimbursements target original lines, share the remaining credit limit and preserve expense classification. Wallet balances update from postings after a write or window refocus.

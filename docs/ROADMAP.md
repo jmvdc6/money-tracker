@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Plan approved on 30 December 2026. Phases 1–5 are complete and verified on the dedicated Supabase Free development project. Phase 6 implementation and GitHub push are authorized. Hosted database migrations require explicit approval. The dedicated Liquid Glass-inspired redesign follows Phase 6. Cloudflare Pages configuration and deployment await that redesign and release approval. See [progress](PROGRESS.md) for evidence and limitations.
+Plan approved on 30 December 2026. Phases 1–6 are complete and verified on the dedicated Supabase Free development project. Phase 7 requires separate approval. The dedicated Liquid Glass-inspired redesign follows Phase 6. Cloudflare Pages configuration and deployment await that redesign and release approval. See [progress](PROGRESS.md) for evidence and limitations.
 
 ## Delivery sequence
 
