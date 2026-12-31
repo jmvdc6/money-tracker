@@ -33,6 +33,8 @@ export type Database = {
       }
     }
     Functions: {
+      label_command: { Args: { operation: string; request: Json }; Returns: string }
+      label_list: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_history: { Args: { wallet_id: string }; Returns: Json }
       wallet_list: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -76,6 +78,43 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'profiles'
             referencedColumns: ['user_id', 'currency']
+          },
+        ]
+      }
+      entry_tags: {
+        Row: {
+          entry_id: string
+          label_id: string
+          label_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          entry_id: string
+          label_id: string
+          label_name: string
+          user_id: string
+        }
+        Update: {
+          entry_id?: string
+          label_id?: string
+          label_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'entry_tags_user_id_entry_id_fkey'
+            columns: ['user_id', 'entry_id']
+            isOneToOne: false
+            referencedRelation: 'journal_entries'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'entry_tags_user_id_label_id_fkey'
+            columns: ['user_id', 'label_id']
+            isOneToOne: false
+            referencedRelation: 'labels'
+            referencedColumns: ['user_id', 'id']
           },
         ]
       }
@@ -124,6 +163,147 @@ export type Database = {
             columns: ['user_id', 'transaction_id']
             isOneToOne: false
             referencedRelation: 'transactions'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      label_receipts: {
+        Row: {
+          fingerprint: string
+          label_id: string
+          operation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          label_id: string
+          operation_id: string
+          user_id: string
+        }
+        Update: {
+          fingerprint?: string
+          label_id?: string
+          operation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'label_receipts_user_id_label_id_fkey'
+            columns: ['user_id', 'label_id']
+            isOneToOne: false
+            referencedRelation: 'labels'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      labels: {
+        Row: {
+          archived_at: string | null
+          depth: number | null
+          icon: string | null
+          id: string
+          kind: string
+          name: string
+          parent_id: string | null
+          root_depth: number | null
+          sort_order: number
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          depth?: never
+          icon?: string | null
+          id?: string
+          kind: string
+          name: string
+          parent_id?: string | null
+          root_depth?: never
+          sort_order?: number
+          user_id: string
+          version?: number
+        }
+        Update: {
+          archived_at?: string | null
+          depth?: never
+          icon?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          parent_id?: string | null
+          root_depth?: never
+          sort_order?: number
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'labels_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['user_id']
+          },
+          {
+            foreignKeyName: 'labels_user_id_kind_parent_id_root_depth_fkey'
+            columns: ['user_id', 'kind', 'parent_id', 'root_depth']
+            isOneToOne: false
+            referencedRelation: 'labels'
+            referencedColumns: ['user_id', 'kind', 'id', 'depth']
+          },
+        ]
+      }
+      posting_categories: {
+        Row: {
+          entry_id: string
+          label_id: string
+          label_name: string
+          line_no: number
+          root_id: string
+          root_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          entry_id: string
+          label_id: string
+          label_name: string
+          line_no: number
+          root_id: string
+          root_name: string
+          user_id: string
+        }
+        Update: {
+          entry_id?: string
+          label_id?: string
+          label_name?: string
+          line_no?: number
+          root_id?: string
+          root_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'posting_categories_user_id_entry_id_line_no_fkey'
+            columns: ['user_id', 'entry_id', 'line_no']
+            isOneToOne: true
+            referencedRelation: 'postings'
+            referencedColumns: ['user_id', 'entry_id', 'line_no']
+          },
+          {
+            foreignKeyName: 'posting_categories_user_id_label_id_fkey'
+            columns: ['user_id', 'label_id']
+            isOneToOne: false
+            referencedRelation: 'labels'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'posting_categories_user_id_root_id_fkey'
+            columns: ['user_id', 'root_id']
+            isOneToOne: false
+            referencedRelation: 'labels'
             referencedColumns: ['user_id', 'id']
           },
         ]
@@ -373,6 +553,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      default_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          icon: string
+          kind: string
+          name: string
+          sort_order: number
+        }[]
+      }
+      label_command: { Args: { operation: string; request: Json }; Returns: string }
+      label_owner: { Args: Record<PropertyKey, never>; Returns: string }
+      list_labels: { Args: Record<PropertyKey, never>; Returns: Json }
+      lock_labels: { Args: { owner_id: string }; Returns: undefined }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
       wallet_read: { Args: { wallet_id: string }; Returns: Json }

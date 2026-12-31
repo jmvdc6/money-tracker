@@ -5,6 +5,29 @@ test.beforeAll(async () => {
   account = (await confirmedUser()).account
 })
 
+for (const [width, height, colorScheme] of [
+  [390, 844, 'light'],
+  [820, 1180, 'dark'],
+  [1440, 900, 'light'],
+] as const) {
+  test('categories ' + width, async ({ page }) => {
+    await login(page, account)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/settings/categories')
+    await expect(page.getByText('Food & drinks', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Add subcategory to Food & drinks' }).click()
+    await page.getByLabel('Subcategory name').fill('Groceries')
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    await expect(page).toHaveScreenshot('categories-' + width + '-' + colorScheme + '.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.001,
+    })
+  })
+}
+
 for (const [width, height] of [
   [390, 844],
   [820, 1180],

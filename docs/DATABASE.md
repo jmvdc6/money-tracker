@@ -23,6 +23,15 @@ The [wallet migration](../supabase/migrations/20261231010000_wallets.sql) adds f
 - Archiving requires a zero balance and no active `wallet_schedule_links`. Phase 9 will populate these links for active schedules under the same wallet lock. The inclusion flag is limited to eligible assets. The aggregate available balance comes in Phase 6.
 - Run [wallet SQL tests](../supabase/tests/wallets.sql) in the local stack and the [read-only audit](../supabase/checks/hosted-wallets.sql) after an approved migration. Expect four protected wallet tables, three public invoker functions, two scoped definer functions, zero invalid archives and zero misclassified lines. On failure stop wallet commands, reconcile receipts and journal lines and use a reviewed forward repair. Never roll back a financial correction by editing postings.
 
+## Phase 4 classification
+
+The [classification migration](../supabase/migrations/20261231123000_classification.sql) adds `ledger.labels`, `ledger.label_receipts`, `ledger.posting_categories` and `ledger.entry_tags`. All four tables use RLS and are private. A scoped non-login writer exposes list and mutation commands through security-invoker functions in `api`. The migration backfills nine starter income and expense categories per existing profile. The new Auth trigger seeds the same defaults for future profiles. It runs after the profile trigger.
+
+- Names are trimmed and case-insensitively unique by owner, kind and parent. Archived labels reserve their names. Parent links use composite foreign keys that require the same owner, kind and a depth-zero target. Kind and parent stay fixed. To reclassify a label, create another and archive the old one.
+- A per-owner transaction lock serializes label edits and snapshot capture. Mutation receipts remember an operation fingerprint and resulting label ID. Edits and archive operations require the current version. Archive active children first and restore a parent before restoring a child.
+- A posting category snapshot has owner-qualified links to the posting, label and root. The trigger derives names from active labels and checks the income or expense account class. Tag snapshots attach at most once per entry. Rename and archive affect current selection while snapshots keep original names and groups. Existing journal amounts and wallet commands are preserved.
+- Phase 5 must write snapshots inside its authorized posting transaction, validate current selections and preserve the original snapshots on reversal. Keep snapshot tables closed to browser writes. Before a Phase 4 migration review [restore](../supabase/README.md) and [policy tests](../supabase/tests/classification.sql). After migration check [aggregate invariants](../supabase/checks/hosted-classification.sql). If a migration fails, pause label changes and review a forward repair.
+
 ## Access and migration contract
 
 | Caller                     | Read access                                                                   | Write access                                                                                                      |

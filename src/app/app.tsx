@@ -1,5 +1,6 @@
 import { lazy, useEffect, useRef, useState } from 'react'
 import type { WalletStore } from '@/features/accounts/store'
+import type { LabelStore } from '@/features/classification/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { House, Settings2, PanelLeftClose, PanelLeftOpen, Wallet } from 'lucide-react'
@@ -9,6 +10,7 @@ import { Appearance } from '@/features/settings/appearance'
 import { cn } from '@/lib/utils'
 
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
+const Classification = lazy(() => import('@/features/classification/classification'))
 const items = [
   { to: '/home', icon: House, label: 'Home' },
   { to: '/accounts', icon: Wallet, label: 'Accounts' },
@@ -68,10 +70,12 @@ export function App({
   profile,
   onSignOut,
   wallets,
+  labels,
 }: {
   profile: Profile
   onSignOut: () => void
   wallets: WalletStore
+  labels: LabelStore
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
@@ -106,10 +110,37 @@ export function App({
             <Route path="/home" element={<Home profile={profile} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
             <Route
+              path="/settings/categories"
+              element={<Classification owner={profile.user_id} store={labels} />}
+            />
+            <Route
+              path="/settings/categories/:label"
+              element={<Classification owner={profile.user_id} store={labels} />}
+            />
+            <Route
+              path="/settings/tags"
+              element={<Classification owner={profile.user_id} store={labels} tags />}
+            />
+            <Route
+              path="/settings/tags/:label"
+              element={<Classification owner={profile.user_id} store={labels} tags />}
+            />
+            <Route
               path="/settings/appearance"
               element={
                 <>
                   <Appearance />
+                  <section className="mt-8 max-w-2xl">
+                    <h2 className="mb-3 text-xl font-semibold">Classification</h2>
+                    <div className="flex flex-wrap gap-4">
+                      <Button asChild variant="ghost" className="border bg-card px-4">
+                        <Link to="/settings/categories">Categories</Link>
+                      </Button>
+                      <Button asChild variant="ghost" className="border bg-card px-4">
+                        <Link to="/settings/tags">Tags</Link>
+                      </Button>
+                    </div>
+                  </section>
                   <Button className="mt-8" onClick={onSignOut}>
                     Sign out
                   </Button>

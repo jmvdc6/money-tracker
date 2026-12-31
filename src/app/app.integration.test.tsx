@@ -17,6 +17,7 @@ function open(path = '/') {
         }}
         onSignOut={() => {}}
         wallets={{ list: vi.fn(), history: vi.fn(), save: vi.fn() }}
+        labels={{ list: vi.fn(), save: vi.fn() }}
       />
     </MemoryRouter>,
   )

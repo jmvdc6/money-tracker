@@ -37,6 +37,28 @@ $$;
 set local role authenticated;
 select api.wallet_command(gen_random_uuid(),
   '{"action":"create","kind":"cash","name":"Fixture","available":true,"amount":"15000","date":"2025-01-01"}') is not null;
+select api.label_command(gen_random_uuid(),
+  '{"action":"create","kind":"tag","name":"Fixture tag","position":0}') is not null;
+reset role;
+do $$
+declare
+  owner_id uuid := auth.uid();
+  tx uuid;
+  entry uuid;
+begin
+  insert into ledger.transactions(user_id) values(owner_id) returning id into tx;
+  insert into ledger.journal_entries(user_id,transaction_id,revision,effective_date,line_count)
+    values(owner_id,tx,1,'2025-01-02',2) returning id into entry;
+  insert into ledger.postings(user_id,entry_id,line_no,account_id,amount_minor)
+    select owner_id,entry,case when system_purpose='expense' then 1 else 2 end,id,
+      case when system_purpose='expense' then 1000 else -1000 end
+    from ledger.accounts where user_id=owner_id and system_purpose in ('expense','income');
+  insert into ledger.posting_categories(user_id,entry_id,line_no,label_id)
+    select owner_id,entry,1,id from ledger.labels where user_id=owner_id and name='Transport';
+  insert into ledger.entry_tags(user_id,entry_id,label_id)
+    select owner_id,entry,id from ledger.labels where user_id=owner_id and name='Fixture tag';
+end;
+$$;
 SQL
 pg_dump -Fc -n api -n ledger --file="$work/fixture.dump" "$db"
 psql -XAt "$db" -c "select pg_get_functiondef('auth.uid()'::regprocedure)" > "$work/uid.sql"
@@ -54,13 +76,20 @@ pg_restore --no-owner --file="$work/restore.sql" "$work/fixture.dump"
 cat >> "$work/restore.sql" <<'SQL'
 grant create on schema ledger to money_profile_creator;
 alter function ledger.create_profile() owner to money_profile_creator;
+alter function ledger.seed_categories() owner to money_profile_creator;
 revoke create on schema ledger from money_profile_creator;
 grant create on schema ledger to money_wallet_writer;
 alter function ledger.wallet_read(uuid) owner to money_wallet_writer;
 alter function ledger.wallet_command(uuid,jsonb) owner to money_wallet_writer;
 revoke create on schema ledger from money_wallet_writer;
+grant create on schema ledger to money_label_writer;
+alter function ledger.label_command(uuid,jsonb) owner to money_label_writer;
+alter function ledger.list_labels() owner to money_label_writer;
+revoke create on schema ledger from money_label_writer;
 create trigger money_profile_created after insert on auth.users
   for each row execute function ledger.create_profile();
+create trigger money_profile_seed_categories after insert on auth.users
+  for each row execute function ledger.seed_categories();
 SQL
 psql -Xq -1 -v ON_ERROR_STOP=1 "$restored" -f "$work/restore.sql"
 ```
@@ -79,11 +108,16 @@ select count(*) from pg_class where relnamespace='ledger'::regnamespace and relk
 select pg_get_userbyid(proowner) from pg_proc where pronamespace='ledger'::regnamespace and proname='create_profile';
 select count(*) from ledger.wallet_receipts;
 select count(*) from pg_proc where pronamespace='ledger'::regnamespace and prosecdef and proowner='money_wallet_writer'::regrole;
+select count(*) from ledger.label_receipts;
+select count(*) from pg_proc where pronamespace='ledger'::regnamespace and prosecdef and proowner='money_label_writer'::regrole;
+select label_name,root_name from ledger.posting_categories;
+select label_name from ledger.entry_tags;
 begin;
 select set_config('request.jwt.claim.sub',(select user_id::text from ledger.profiles order by 1 limit 1),true) is not null;
 set local role authenticated;
 select count(*) from api.profiles;
 select jsonb_array_length(api.wallet_list()),api.wallet_list()->0->>'balance';
+select jsonb_array_length(api.label_list());
 rollback;
 SQL
 psql -XqAt -v ON_ERROR_STOP=1 "$db" -f "$work/check.sql" > "$work/before"
@@ -92,6 +126,6 @@ cmp "$work/before" "$work/after"
 printf 'Matched. Inspect results in %s/after for %s\n' "$work" "$dest"
 ```
 
-Require identical results, zero net postings, matching per-account totals, nine tables with RLS, the restricted function owners, one receipt and exactly one visible profile with one wallet holding 15,000 centavos. Dispose of the test environment and its scratch data after review.
+Require identical results, zero net postings, matching per-account totals, 13 tables with RLS, the restricted function owners and one visible profile with a 15,000-centavo wallet. Check that the owner has ten labels, including the fixture tag, and that the journal retains the category group and tag snapshot. Dispose of the test environment and its scratch data after review.
 
 This rehearsal excludes passwords, sessions, hosted Auth recovery and cross-cluster role creation. Before any real migration, follow the [operational backup policy](../docs/planning/assurance.md#portability-backup-and-recovery). Verify the separate project, assigned operator, identity recovery path, checksums and encrypted off-site storage. Keep all backups and extracted SQL outside the repository and CI.

@@ -15,6 +15,12 @@ Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the s
 3. Select the cash wallet. **Correct balance** records a new adjustment to the closing balance on that day. A backdated correction also affects every subsequent balance. Filter history by date to check the result.
 4. Correct the balance to zero and choose **Archive account**. Restore it from the Archived list. The full history stays intact.
 
+### Organize categories and tags
+
+Open **Settings → Categories** for editable income and expense defaults. Use the plus button on a category to add one level of subcategories. Edit a category to change its name, icon or display order. Open **Settings → Tags** to create and search tags. The archived list holds labels that can be restored. Archive a category’s active subcategories before archiving their parent, and restore the parent first.
+
+Categories and tags require the Phase 4 migration. Transaction entry and assigning labels to entries arrive in Phase 5.
+
 ## Local setup
 
 Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.

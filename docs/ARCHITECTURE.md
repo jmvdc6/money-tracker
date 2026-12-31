@@ -21,6 +21,12 @@ The lazy `src/features/accounts` route handles the active and archived lists, cr
 
 Lists and history come from database projections. All monetary values cross the API as signed centavo strings. The client parses decimal inputs exactly, previews amounts and formats bigint values. PostgreSQL alone derives wallet balances, including backdated activity. The history list currently loads all wallet entries and filters dates in memory. Add cursor pagination before high-volume transaction entry.
 
+## Classification
+
+Lazy routes under Settings share an owner-scoped label query. Users can add a label inline, edit it by URL and confirm archive or restore in the shared dialog. TanStack Form validates names and order. The adapter validates the Supabase response and invalidates the label cache after a confirmed mutation. Commands retain the operation ID while retrying identical input.
+
+The database assigns defaults to each profile. Labels have stable IDs. A category can have one level of children of the same kind. Journal-side tables store immutable snapshots of category names, group names and tags. The Phase 5 posting command will write those snapshots in the same transaction as the journal and will preserve historical snapshots on reversals.
+
 ## Extension rules
 
 Create one feature folder per accepted vertical slice. Keep route components focused on composition. Add feature-local validation, data access, view models and tests as needed. Share domain rules for money and periods only after their first use. Keep transport and database types behind typed adapters.

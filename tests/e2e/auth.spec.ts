@@ -9,6 +9,7 @@ test('email confirmation, remembered sign-in, logout, recovery and reauthenticat
   await page.goto('/home')
   await expect(page).toHaveURL(/\/sign-in$/)
   await page.getByRole('link', { name: 'Create an account' }).click()
+  await expect(page.getByRole('heading', { name: 'Create an account', exact: true })).toBeVisible()
   await page.getByLabel('Email', { exact: true }).fill(account.email)
   await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: 'Create account' }).click()

@@ -1,5 +1,16 @@
 # Progress
 
+## 31 December 2026 · Phase 4 classification
+
+**Implemented locally.** The Phase 4 migration was previewed on the verified Money Tracker Free project. Phase 5 requires its own approval.
+
+- Settings includes editable starter categories for income and expenses, one level of subcategories, tags, icons, display order, search and archive and restore. Inline creation focuses the form and checks for a matching name.
+- The migration adds four private RLS tables, scoped commands, version checks and idempotent receipts. Historical snapshots keep the original category and group names and entry tags. Attaching labels to new transactions will arrive with Phase 5.
+- A Phase 3 upgrade preserved the existing wallet postings exactly and backfilled nine starter categories for the fixture owner. A clean rebuild passed all SQL assertions. The restore preserved four balanced postings, a 15,000-centavo wallet, 13 private RLS tables and the category and tag snapshots.
+- The frozen install, formatting, lint, strict TypeScript, 27 unit tests, five integration tests and the production build passed. The dependency audit reported no known vulnerabilities at verification time. Node, pnpm and dependencies kept their existing versions.
+- All 69 Playwright tests passed on the final disposable stack across Chromium, Firefox and WebKit, including 15 visual comparisons. An earlier run caught a signup test entering text before the registration route had finished opening. The test now waits for the registration heading.
+- The hosted dry run found only `20261231123000_classification.sql` on `etpnskvitcoczngpfuve`. The project was empty and the Phase 3 wallet policies passed the read-only audit. Hosted application and rollback checks await explicit migration approval.
+
 ## 31 December 2026 · Phase 3 accounts and wallets
 
 **Implemented and verified on the Money Tracker Free development project.** Phase 4 classification awaits separate approval.

@@ -1,5 +1,11 @@
 # Decisions
 
+## 31 December 2026 · Classification
+
+- Store categories and tags together under stable owner-scoped label IDs. The category kind and root-depth constraint enforce a one-level hierarchy. Keep kind and parent fixed and reserve archived names so restoration is predictable.
+- Keep the starter set editable per owner. Seed six expense categories and three income categories. Users create tags as needed.
+- Store the category, root and tag names alongside posting and entry IDs at write time. Renames update the picker. Historical labels and groups retain their original names.
+
 ## 31 December 2026 · Accounts
 
 - Store group names as optional wallet labels. Custom type names are reusable within one owner and retain their chosen class. Account type and opening date stay fixed after creation.
