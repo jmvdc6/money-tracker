@@ -2,18 +2,20 @@
 
 ## 31 December 2026 · Phase 4 classification
 
-**Implemented locally.** The Phase 4 migration was previewed on the verified Money Tracker Free project. Phase 5 requires its own approval.
+**Implemented and verified on the Money Tracker Free development project.** Phase 5 requires its own approval.
 
 - Settings includes editable starter categories for income and expenses, one level of subcategories, tags, icons, display order, search and archive and restore. Inline creation focuses the form and checks for a matching name.
 - The migration adds four private RLS tables, scoped commands, version checks and idempotent receipts. Historical snapshots keep the original category and group names and entry tags. Attaching labels to new transactions will arrive with Phase 5.
 - A Phase 3 upgrade preserved the existing wallet postings exactly and backfilled nine starter categories for the fixture owner. A clean rebuild passed all SQL assertions. The restore preserved four balanced postings, a 15,000-centavo wallet, 13 private RLS tables and the category and tag snapshots.
 - The frozen install, formatting, lint, strict TypeScript, 27 unit tests, five integration tests and the production build passed. The dependency audit reported no known vulnerabilities at verification time. Node, pnpm and dependencies kept their existing versions.
 - All 69 Playwright tests passed on the final disposable stack across Chromium, Firefox and WebKit, including 15 visual comparisons. An earlier run caught a signup test entering text before the registration route had finished opening. The test now waits for the registration heading.
-- The hosted dry run found only `20261231123000_classification.sql` on `etpnskvitcoczngpfuve`. The project was empty and the Phase 3 wallet policies passed the read-only audit. Hosted application and rollback checks await explicit migration approval.
+- Applied only the approved `20261231123000_classification.sql` to `etpnskvitcoczngpfuve` after matching the file checksum and dry run. The project had no users, wallets or postings. Counts and digests of existing ledger and wallet rows and per-wallet balances matched before and after the migration.
+- The hosted core, wallet and classification SQL tests passed in rollback-only transactions. Synthetic wallets reproduced the correct opening and debt signs and backdated balances. The tests verified balanced journal entries, historical label snapshots, two-user isolation, duplicate rejection and archive rules. Counts and balances still matched the baseline after rollback.
+- Read-only audits confirmed RLS across 13 private tables and no invalid journal entries, invalid wallet archives or inconsistent category groups. Anonymous label reads returned HTTP 401 and the API rejected requests for the private ledger schema. Hosted type signatures matched local types after accounting for generator differences.
 
 ## 31 December 2026 · Phase 3 accounts and wallets
 
-**Implemented and verified on the Money Tracker Free development project.** Phase 4 classification awaits separate approval.
+**Implemented and verified on the Money Tracker Free development project.**
 
 - Added cash, bank, e-wallet, savings, credit card, time deposit, investment and custom wallet types. Accounts support groups, an available-balance inclusion setting, opening balances, dated corrections, history, archiving and restoration.
 - Wallet amounts come from balanced journal entries. Openings and corrections post against equity. Credits and debt retain their signs. The database rejects repeated operation IDs with different input, stale versions, cross-owner access and archives with a balance or active schedule link.
