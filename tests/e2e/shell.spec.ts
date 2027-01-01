@@ -28,18 +28,19 @@ test('deep links, system mode and explicit preference survive navigation', async
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
 })
 
-test('sidebar collapses and expands with accessible navigation', async ({ page }) => {
+test('the dock stays reachable and marks the active route', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/home$/)
-  const nav = page.getByRole('navigation')
-  const width = () => nav.evaluate((el) => el.clientWidth)
-  const expanded = await width()
-  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
-  expect(await width()).toBeLessThan(expanded)
-  await nav.getByRole('link', { name: 'Settings' }).click()
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const home = nav.getByRole('link', { name: 'Home' })
+  await expect(home).toHaveAttribute('aria-current', 'page')
+  const settings = nav.getByRole('link', { name: 'Settings' })
+  await settings.focus()
+  await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/settings\/appearance$/)
-  await page.getByRole('button', { name: 'Expand sidebar' }).click()
-  expect(await width()).toBe(expanded)
+  await expect(settings).toHaveAttribute('aria-current', 'page')
+  await expect(home).not.toHaveAttribute('aria-current')
+  await expect(page.getByRole('main')).toBeFocused()
 })
 
 test('dialog restores focus and closes with Escape', async ({ page }) => {
@@ -70,9 +71,14 @@ for (const [width, height] of [
         width,
       )
       const bounds = await nav.boundingBox()
+      const main = await page.getByRole('main').boundingBox()
       expect(bounds).not.toBeNull()
-      expect((bounds?.width ?? 0) > width / 2).toBe(width < 768)
-      expect((bounds?.y ?? 0) > height / 2).toBe(width < 768)
+      expect(main).not.toBeNull()
+      expect(bounds?.y ?? 0).toBeGreaterThan(height / 2)
+      expect(bounds?.y ?? 0).toBeGreaterThanOrEqual((main?.y ?? 0) + (main?.height ?? 0))
+      const navCenter = (bounds?.x ?? 0) + (bounds?.width ?? 0) / 2
+      if (width <= 672) expect(Math.abs(navCenter - width / 2)).toBeLessThan(2)
+      else expect(navCenter).toBeGreaterThan(width / 2)
     }
   })
 }
@@ -90,7 +96,7 @@ test('text enlarged to 200% reflows without clipping or sideways scrolling', asy
       )
       expect(
         await page
-          .locator('h1,h2,button,[role=radio]')
+          .locator('h1:not(.sr-only),h2,button,[role=radio]')
           .evaluateAll((elements) =>
             elements
               .filter((el) => el.scrollWidth > el.clientWidth + 2)

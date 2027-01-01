@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { z } from 'zod'
 import { confirmedUser, login, type credentials } from './local'
 import { activityFixture } from './activity-fixture'
 import { chooseJanuary, overviewFixture } from './overview-fixture'
@@ -6,6 +7,59 @@ let account: ReturnType<typeof credentials>
 test.beforeAll(async () => {
   account = (await confirmedUser()).account
 })
+
+async function stackFixture(user: Awaited<ReturnType<typeof confirmedUser>>) {
+  let bank = ''
+  for (const [name, kind, amount, available] of [
+    ['Everyday bank', 'bank', '2166265', true],
+    ['Reserve savings', 'savings', '5200000', true],
+    ['Digital wallet', 'e_wallet', '1402735', true],
+    ['Credit card', 'credit_card', '-845000', false],
+  ] as const) {
+    const result = await user.client.rpc('wallet_command', {
+      operation: crypto.randomUUID(),
+      request: { action: 'create', name, kind, amount, available, date: '2024-12-31' },
+    })
+    expect(result.error).toBeNull()
+    if (kind === 'bank') bank = z.uuid().parse(result.data)
+  }
+  const result = await user.client.rpc('label_list')
+  expect(result.error).toBeNull()
+  const labels = z.array(z.object({ id: z.uuid(), name: z.string() })).parse(result.data)
+  for (const [day, kind, amount, note, label] of [
+    ['02', 'income', '4200000', 'Payroll', 'Salary'],
+    ['04', 'expense', '1850000', 'January rent', 'Housing'],
+    ['06', 'expense', '343075', 'Weekend market', 'Food & drinks'],
+    ['09', 'expense', '328050', 'Electric bill', 'Housing'],
+    ['10', 'expense', '68000', 'Train fare', 'Transport'],
+    ['14', 'expense', '489900', 'Running shoes', 'Shopping'],
+    ['15', 'income', '4200000', 'Payroll', 'Salary'],
+    ['17', 'expense', '165000', 'Dinner with friends', 'Food & drinks'],
+    ['19', 'expense', '272000', 'Bus to Tagaytay', 'Transport'],
+    ['21', 'expense', '59000', 'Pharmacy', 'Health'],
+    ['24', 'expense', '169900', 'Home internet', 'Housing'],
+    ['25', 'expense', '560415', 'Household supplies', 'Shopping'],
+    ['27', 'expense', '119825', 'Fuel', 'Transport'],
+    ['28', 'income', '240000', 'Project invoice', 'Other income'],
+    ['29', 'expense', '136100', 'Supermarket', 'Food & drinks'],
+  ] as const) {
+    const category = labels.find((item) => item.name === label)
+    if (!category) throw Error('Missing visual fixture category ' + label)
+    const saved = await user.client.rpc('activity_command', {
+      operation: crypto.randomUUID(),
+      request: {
+        action: 'create',
+        kind,
+        walletId: bank,
+        amount,
+        date: '2025-01-' + day,
+        note,
+        parts: [{ labelId: category.id, amount }],
+      },
+    })
+    expect(saved.error).toBeNull()
+  }
+}
 
 for (const [width, height, colorScheme] of [
   [390, 844, 'light'],
@@ -17,24 +71,39 @@ for (const [width, height, colorScheme] of [
 ] as const) {
   test('overview ' + width + ' ' + colorScheme, async ({ page }) => {
     const user = await confirmedUser()
-    await overviewFixture(user)
+    await stackFixture(user)
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ colorScheme })
     await login(page, user.account)
     await page.clock.setFixedTime(new Date('2026-12-30T02:00:00Z'))
     await page.goto('/home')
     await chooseJanuary(page)
-    await expect(page.getByTestId('available-balance')).toHaveText('₱1,380.00')
+    await expect(page.getByTestId('available-balance')).toHaveText('₱128,477.35')
+    const wallets = page.getByRole('region', { name: 'Your wallets' })
+    await expect(wallets.getByRole('link', { name: /Everyday bank/ })).toContainText('₱62,450.00')
+    await expect(page.getByRole('group', { name: 'Weekly income and spending' })).toBeVisible()
     await page.mouse.move(0, 0)
     await page.addStyleTag({
       content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
     })
+    const summaryLines = await page.locator('.summary-cell strong').evaluateAll((amounts) =>
+      amounts.map((amount) => {
+        const range = document.createRange()
+        range.selectNodeContents(amount)
+        return new Set(
+          [...range.getClientRects()]
+            .filter((box) => box.width && box.height)
+            .map((box) => box.top),
+        ).size
+      }),
+    )
+    expect(summaryLines).toEqual([1, 1, 1, 1, 1, 1])
     await expect(page).toHaveScreenshot('overview-' + width + '-' + colorScheme + '.png', {
       animations: 'disabled',
       maxDiffPixelRatio: 0.001,
     })
     if (width === 390) {
-      const chart = page.getByRole('region', { name: 'Daily totals' })
+      const chart = page.getByRole('region', { name: 'Cash flow' })
       await chart.evaluate((element) => element.scrollIntoView({ block: 'center' }))
       await expect(chart).toHaveScreenshot('chart-' + width + '-' + colorScheme + '.png', {
         animations: 'disabled',

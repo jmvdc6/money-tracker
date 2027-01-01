@@ -68,7 +68,7 @@ export function ActivityDetail({
       </h1>
       {!historyOnly && (
         <>
-          <div className="balance-surface p-[var(--panel-padding)]">
+          <div className="balance-surface glass p-[var(--panel-padding)]">
             <p className="text-sm font-medium">
               {detail.voided ? 'Voided · ' : ''}
               {dayLabel(detail.current.date)}

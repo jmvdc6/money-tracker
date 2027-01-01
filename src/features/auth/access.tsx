@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Brand } from '@/components/ui/brand'
+import { ThemeButton } from '@/features/settings/display-controls'
 import { Button } from '@/components/ui/button'
 import type { Identity } from './service'
 import { describeFailure } from './validation'
@@ -9,9 +11,11 @@ const AuthForm = lazy(() => import('./auth-form').then((m) => ({ default: m.Auth
 export function Frame({ children }: { children: ReactNode }) {
   return (
     <main tabIndex={-1} className="auth-shell">
-      <div className="mb-5 flex items-center justify-center gap-2.5 text-base font-semibold tracking-tight">
-        <img src="/mark.svg" width="36" height="36" alt="" />
-        Money Tracker
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="brand">
+          <Brand />
+        </div>
+        <ThemeButton />
       </div>
       <div className="auth-frame glass">{children}</div>
     </main>

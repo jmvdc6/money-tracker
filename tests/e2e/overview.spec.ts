@@ -36,6 +36,7 @@ test('MVP overview reconciles, traces a split edit, masks on reload and exports 
   await chooseJanuary(page)
   await expect(page.getByTestId('available-balance')).toHaveText('₱1,390.00')
   await expect(page.getByRole('button', { name: /^Spending ₱110.00$/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Daily', exact: true }).click()
   await page.getByText('Daily amounts', { exact: true }).click()
   await expect(page.getByRole('table', { name: 'Cash movement by date' })).toBeVisible()
   await page.getByRole('button', { name: 'Mask amounts' }).click()
@@ -111,6 +112,7 @@ test('the signed chart supports keyboard, hover and masking without exposing its
   await login(page, user.account)
   await chooseJanuary(page)
 
+  await page.getByRole('button', { name: 'Daily', exact: true }).click()
   const plot = page.getByRole('group', { name: 'Cash movement plot' })
   const income = plot.getByRole('button', { name: /, ₱500\.00$/ })
   const expense = plot.getByRole('button', { name: /, −₱120\.00$/ })
@@ -139,4 +141,33 @@ test('the signed chart supports keyboard, hover and masking without exposing its
   await page.getByRole('button', { name: 'Mask amounts' }).click()
   await expect(page.getByRole('group', { name: 'Spending plot' })).toHaveCount(0)
   await expect(readout).toHaveCount(0)
+})
+
+test('weekly cash flow and the wallet deck use the current ledger values', async ({ page }) => {
+  const user = await confirmedUser()
+  const { bank, savings } = await overviewFixture(user)
+  await login(page, user.account)
+  await chooseJanuary(page)
+
+  const deck = page.getByRole('region', { name: 'Your wallets' })
+  await deck.getByRole('button', { name: 'Daily bank', exact: true }).click()
+  await expect(deck.getByRole('link', { name: /Daily bank/ })).toContainText('₱1,180.00')
+  await expect(deck.getByRole('link', { name: /Daily bank/ })).toHaveAttribute(
+    'href',
+    '/accounts/' + bank,
+  )
+  await deck.getByRole('button', { name: 'Next wallet' }).click()
+  await expect(deck.getByRole('link', { name: /Holiday fund/ })).toContainText('₱200.00')
+  await expect(deck.getByRole('link', { name: /Holiday fund/ })).toHaveAttribute(
+    'href',
+    '/accounts/' + savings,
+  )
+  const weeks = page.getByRole('group', { name: 'Weekly income and spending' })
+  const second = weeks.getByRole('button', { name: /Week 2, income ₱500.00, spending ₱120.00/ })
+  await second.focus()
+  await expect(second).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Selected week')).toContainText('₱500.00')
+  await page.getByRole('button', { name: 'Mask amounts' }).click()
+  await expect(weeks).toHaveCount(0)
+  await expect(deck.getByLabel('Amount hidden')).toBeVisible()
 })

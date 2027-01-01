@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Money Tracker · Phase 6.1 design review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        background: light-dark(#eeeff1, #141619);
+        color: light-dark(#22242a, #f1f2f5);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1280px;
+        padding: clamp(18px, 5vw, 59px);
+        margin: auto;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(2.05rem, 4.85vw, 4.2rem);
+        line-height: 1.05;
+        letter-spacing: -0.065em;
+      }
+      h2 {
+        font-size: 1.6rem;
+        letter-spacing: -0.04em;
+      }
+      p {
+        max-width: 67ch;
+      }
+      header p {
+        margin: 12px 0 26px;
+        color: light-dark(#4e5460, #c5cbd1);
+      }
+      a {
+        font-weight: 600;
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      a:focus-visible {
+        outline: 3px solid #706be1;
+        outline-offset: 4px;
+      }
+      article {
+        border-top: 1px solid light-dark(#afb3bc, #4c525c);
+        padding-block: 25px;
+      }
+      .text {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 9px 22px;
+        margin-bottom: 13px;
+      }
+      .text > div {
+        display: grid;
+        gap: 3px;
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+      }
+      .options a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        white-space: nowrap;
+      }
+      .renders {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.37fr);
+        gap: 12px;
+        align-items: start;
+      }
+      .renders img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        border: 1px solid light-dark(#afb3bc, #4c525c);
+      }
+      details {
+        margin-top: 11px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 8px 0;
+        width: fit-content;
+      }
+      .views {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 13px;
+        padding-top: 8px;
+      }
+      @media (max-width: 600px) {
+        .renders {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .renders a:last-child {
+          width: min(100%, 300px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Money Tracker design review</h1>
+        <p>
+          Three interactive Phase 6.1 prototypes with the same sample finances. Open either theme to
+          try the charts, wallet details, floating navigation and a sample transaction form.
+        </p>
+      </header>
+      <article>
+        <div class="text">
+          <div>
+            <h2>Lens</h2>
+            <p>One continuous view of available balance and its daily movement.</p>
+          </div>
+          <nav class="options" aria-label="Open Lens">
+            <a href="prototype.html?direction=lens&amp;theme=light">Open light</a
+            ><a href="prototype.html?direction=lens&amp;theme=dark">Open dark</a>
+          </nav>
+        </div>
+        <div class="renders">
+          <a href="captures/lens-desktop-dark.png"
+            ><img
+              src="captures/lens-desktop-dark.png"
+              width="1440"
+              height="960"
+              alt="Lens desktop in dark mode, with a balance timeline and a bottom glass dock"
+          /></a>
+          <a href="captures/lens-phone-light.png"
+            ><img
+              src="captures/lens-phone-light.png"
+              width="390"
+              height="844"
+              alt="Lens on a phone in light mode"
+          /></a>
+        </div>
+        <details>
+          <summary>All Lens captures</summary>
+          <div class="views">
+            <a href="captures/lens-desktop-light.png">Desktop light</a
+            ><a href="captures/lens-desktop-dark.png">Desktop dark</a>
+            <a href="captures/lens-tablet-light.png">Tablet light</a
+            ><a href="captures/lens-tablet-dark.png">Tablet dark</a>
+            <a href="captures/lens-phone-light.png">Phone light</a
+            ><a href="captures/lens-phone-dark.png">Phone dark</a>
+          </div>
+        </details>
+      </article>
+      <article>
+        <div class="text">
+          <div>
+            <h2>Folio</h2>
+            <p>An editorial monthly statement with a spending breakdown alongside.</p>
+          </div>
+          <nav class="options" aria-label="Open Folio">
+            <a href="prototype.html?direction=folio&amp;theme=light">Open light</a
+            ><a href="prototype.html?direction=folio&amp;theme=dark">Open dark</a>
+          </nav>
+        </div>
+        <div class="renders">
+          <a href="captures/folio-desktop-light.png"
+            ><img
+              src="captures/folio-desktop-light.png"
+              width="1440"
+              height="960"
+              alt="Folio desktop in light mode, with a serif balance and category statement"
+          /></a>
+          <a href="captures/folio-phone-dark.png"
+            ><img
+              src="captures/folio-phone-dark.png"
+              width="390"
+              height="844"
+              alt="Folio on a phone in dark mode"
+          /></a>
+        </div>
+        <details>
+          <summary>All Folio captures</summary>
+          <div class="views">
+            <a href="captures/folio-desktop-light.png">Desktop light</a
+            ><a href="captures/folio-desktop-dark.png">Desktop dark</a>
+            <a href="captures/folio-tablet-light.png">Tablet light</a
+            ><a href="captures/folio-tablet-dark.png">Tablet dark</a>
+            <a href="captures/folio-phone-light.png">Phone light</a
+            ><a href="captures/folio-phone-dark.png">Phone dark</a>
+          </div>
+        </details>
+      </article>
+      <article>
+        <div class="text">
+          <div>
+            <h2>Stack</h2>
+            <p>A tactile wallet deck paired with weekly income and spending.</p>
+          </div>
+          <nav class="options" aria-label="Open Stack">
+            <a href="prototype.html?direction=stack&amp;theme=light">Open light</a
+            ><a href="prototype.html?direction=stack&amp;theme=dark">Open dark</a>
+          </nav>
+        </div>
+        <div class="renders">
+          <a href="captures/stack-desktop-dark.png"
+            ><img
+              src="captures/stack-desktop-dark.png"
+              width="1440"
+              height="960"
+              alt="Stack desktop in dark mode, with overlapping glass wallets and weekly cash-flow bars"
+          /></a>
+          <a href="captures/stack-phone-light.png"
+            ><img
+              src="captures/stack-phone-light.png"
+              width="390"
+              height="844"
+              alt="Stack on a phone in light mode"
+          /></a>
+        </div>
+        <details>
+          <summary>All Stack captures</summary>
+          <div class="views">
+            <a href="captures/stack-desktop-light.png">Desktop light</a
+            ><a href="captures/stack-desktop-dark.png">Desktop dark</a>
+            <a href="captures/stack-tablet-light.png">Tablet light</a
+            ><a href="captures/stack-tablet-dark.png">Tablet dark</a>
+            <a href="captures/stack-phone-light.png">Phone light</a
+            ><a href="captures/stack-phone-dark.png">Phone dark</a>
+          </div>
+        </details>
+      </article>
+    </main>
+  </body>
+</html>

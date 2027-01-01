@@ -1,20 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router'
-import {
-  Archive,
-  ArrowLeft,
-  Banknote,
-  ChevronRight,
-  CreditCard,
-  Landmark,
-  PiggyBank,
-  Plus,
-  Smartphone,
-  TrendingUp,
-  WalletCards,
-  Clock3,
-} from 'lucide-react'
+import { Archive, ArrowLeft, ChevronRight, Plus, WalletCards } from 'lucide-react'
 import { PageHeading } from '@/components/ui/page-heading'
 import { Button } from '@/components/ui/button'
 import { Amount } from '@/components/ui/amount'
@@ -33,25 +20,8 @@ import {
   type Wallet,
 } from './model'
 import type { WalletStore } from './store'
+import { WalletIcon } from './wallet-visual'
 
-const icons = {
-  cash: Banknote,
-  bank: Landmark,
-  e_wallet: Smartphone,
-  savings: PiggyBank,
-  investment: TrendingUp,
-  credit_card: CreditCard,
-  time_deposit: Clock3,
-  custom: WalletCards,
-}
-function WalletIcon({ item }: { item: Wallet }) {
-  const Icon = icons[item.kind]
-  return (
-    <div className="row-icon">
-      <Icon size={22} aria-hidden />
-    </div>
-  )
-}
 function breakdown(w: Wallet) {
   const value = BigInt(w.balance)
   if (w.class === 'liability')
@@ -131,7 +101,7 @@ function List({ items, archived }: { items: Wallet[]; archived: boolean }) {
                 <div className="ledger-list">
                   {rows.map((w) => (
                     <Link key={w.id} to={'/accounts/' + w.id} className="ledger-row">
-                      <WalletIcon item={w} />
+                      <WalletIcon kind={w.kind} />
                       <div className="min-w-0 flex-[1_1_7rem]">
                         <h3 className="font-semibold">{w.name}</h3>
                         <p className="text-sm text-muted-foreground">
@@ -281,9 +251,9 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
       </Link>
       <div className="grid items-start gap-6 @min-[50rem]:grid-cols-[2fr_3fr]">
         <section className="min-w-0">
-          <div className="balance-surface p-[var(--panel-padding)]">
+          <div className="balance-surface glass p-[var(--panel-padding)]">
             <div className="flex items-center gap-3">
-              <WalletIcon item={w} />
+              <WalletIcon kind={w.kind} />
               <div>
                 <p className="text-sm text-muted-foreground">
                   {w.customType ?? kinds[w.kind]}

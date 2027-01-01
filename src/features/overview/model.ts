@@ -124,3 +124,22 @@ export function barPercent(value: string, scale: bigint) {
   const amount = magnitude(BigInt(value))
   return Number(amount >= scale ? 1000n : (amount * 1000n) / scale) / 10
 }
+
+export function weeklyTotals(days: Report['days']) {
+  const weeks = new Map<number, { start: string; end: string; income: bigint; expenses: bigint }>()
+  for (const day of days) {
+    const week = Math.min(Math.floor((Number(day.date.slice(-2)) - 1) / 7) + 1, 4)
+    const total = weeks.get(week) ?? { start: day.date, end: day.date, income: 0n, expenses: 0n }
+    total.end = day.date
+    total.income += BigInt(day.income)
+    total.expenses += BigInt(day.expenses)
+    weeks.set(week, total)
+  }
+  return [...weeks].map(([week, total]) => ({
+    week,
+    start: total.start,
+    end: total.end,
+    income: String(total.income),
+    expenses: String(total.expenses),
+  }))
+}

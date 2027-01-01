@@ -1,4 +1,4 @@
-import { lazy, useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef } from 'react'
 import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import type { ActivityStore } from '@/features/activity/store'
@@ -8,8 +8,6 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-route
 import {
   House,
   Settings2,
-  PanelLeftClose,
-  PanelLeftOpen,
   Wallet,
   ReceiptText,
   ChevronRight,
@@ -22,7 +20,8 @@ import { PageHeading } from '@/components/ui/page-heading'
 import { OverviewHome } from '@/features/overview/overview'
 import { Appearance } from '@/features/settings/appearance'
 import { AccountSettings } from '@/features/settings/account-settings'
-import { cn } from '@/lib/utils'
+import { Brand } from '@/components/ui/brand'
+import { MaskButton, ThemeButton } from '@/features/settings/display-controls'
 
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
@@ -35,54 +34,18 @@ const items = [
   { to: '/settings', icon: Settings2, label: 'Settings' },
 ]
 
-function Navigation({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
-  const control = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
-  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
+function Navigation() {
   return (
-    <nav aria-label="Main" className="navigation glass">
-      <Link
-        className="nav-brand mb-7 hidden w-full items-center justify-center gap-2.5 font-semibold tracking-tight md:flex lg:justify-start lg:px-2.5"
-        to="/home"
-        aria-label="Money Tracker home"
-      >
-        <img src="/mark.svg" alt="" width="33" height="33" />
-        <span className="nav-label hidden text-base whitespace-nowrap lg:inline">
-          Money Tracker
-        </span>
-      </Link>
-      <div className="nav-items">
-        {items.map(({ to, icon: ItemIcon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            aria-label={label}
-            title={label}
-            className={({ isActive }) =>
-              cn(
-                'nav-item flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-2 text-xs font-medium transition-colors md:py-3 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm',
-                isActive
-                  ? 'bg-muted font-semibold text-primary'
-                  : 'text-muted-foreground hover:bg-background hover:text-foreground',
-              )
-            }
-          >
-            <ItemIcon size={21} aria-hidden />
-            <span className="nav-label">{label}</span>
+    <div className="dock-slot">
+      <nav aria-label="Main" className="navigation glass">
+        {items.map(({ to, icon: Icon, label }) => (
+          <NavLink key={to} to={to} aria-label={label} className="nav-item">
+            <Icon size={18} aria-hidden />
+            <span>{label}</span>
           </NavLink>
         ))}
-      </div>
-      <Button
-        variant="ghost"
-        className="nav-item mt-auto hidden w-full justify-start gap-3 px-3 lg:flex"
-        onClick={onToggle}
-        aria-label={control}
-        title={control}
-        aria-expanded={!collapsed}
-      >
-        <Icon aria-hidden />
-        <span className="nav-label">{control}</span>
-      </Button>
-    </nav>
+      </nav>
+    </div>
   )
 }
 
@@ -101,13 +64,13 @@ export function App({
   activity: ActivityStore
   overview: OverviewStore
 }) {
-  const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   useEffect(() => {
     const title = main.current?.querySelector('h1')?.textContent
     document.title = title ? title + ' · Money Tracker' : 'Money Tracker'
-    main.current?.focus()
+    if (main.current) main.current.scrollTop = 0
+    main.current?.focus({ preventScroll: true })
   }, [pathname])
   return (
     <>
@@ -117,8 +80,17 @@ export function App({
       >
         Skip to content
       </a>
-      <div className="layout" data-collapsed={collapsed}>
-        <Navigation collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
+      <div className="layout">
+        <header className="app-header">
+          <Link className="brand" to="/home" aria-label="Money Tracker home">
+            <Brand />
+          </Link>
+          <div className="flex items-center gap-1.5">
+            {pathname !== '/settings/appearance' && <MaskButton compact />}
+            <ThemeButton />
+          </div>
+        </header>
+        <Navigation />
         <main id="main" ref={main} tabIndex={-1} className="workspace">
           <Routes>
             <Route
@@ -137,7 +109,10 @@ export function App({
               element={<Accounts owner={profile.user_id} store={wallets} />}
             />
             <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<OverviewHome profile={profile} store={overview} />} />
+            <Route
+              path="/home"
+              element={<OverviewHome profile={profile} store={overview} walletStore={wallets} />}
+            />
             <Route path="/data/export" element={<PersonalExport store={overview} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
             <Route

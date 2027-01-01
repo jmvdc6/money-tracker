@@ -4,7 +4,7 @@ A mobile-first personal finance tracker for manual entry. Open Accounts to set u
 
 [Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Activity on phone](tests/e2e/visual.spec.ts-snapshots/activity-390-light-chromium-linux.png)
 
-Phase 6.1 introduces the shared [design system](docs/DESIGN_SYSTEM.md). Review the responsive light and dark [screen captures](tests/e2e/visual.spec.ts-snapshots). [Phase 7 remains Budgets](docs/ROADMAP.md).
+Phase 6.1 applies the approved Stack direction through the shared [design system](docs/DESIGN_SYSTEM.md). Review the responsive light and dark [screen captures](tests/e2e/visual.spec.ts-snapshots). [Phase 7 remains Budgets](docs/ROADMAP.md).
 
 ## Hosted development on this Mac
 
@@ -32,7 +32,7 @@ Transaction entry requires the Phase 5 migration. It has been applied and verifi
 
 ### Review the overview and download your data
 
-- Home shows today's available balance, assets, liabilities and net worth. Choose a month for income, spending and cash movement. Select a figure or spending category to see its contributing records. The daily chart has an exact-value table.
+- Home shows today's available balance, assets, liabilities and net worth. Choose a month for income, spending and cash movement. Select a figure or spending category to see its contributing records. The weekly chart compares income and spending. Switch to Daily for the signed plot and exact-value table. The wallet deck links to live account details.
 - Use **Mask amounts** on Home or in Settings to hide saved amounts and charts on this device. Settings also shows the PHP and Manila workspace defaults.
 - Open **Settings → Download personal data** for owner-only JSON with original and reversed entries. This MVP download contains unmasked amounts in centavos and supports up to 5,000 records.
 - The overview and download are available on the verified Money Tracker Free development project. The disposable local stack supports regression testing.

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Amount } from '@/components/ui/amount'
 import { dayLabel, pesos } from '@/features/accounts/model'
 import { usePrivacy } from '@/features/settings/privacy'
-import { barPercent, peak, type Category, type Report, type Series } from './model'
+import { barPercent, peak, weeklyTotals, type Category, type Report, type Series } from './model'
 
 const choices = { income: 'Income', expenses: 'Spending', movement: 'Cash movement' } as const
 
@@ -155,34 +155,165 @@ function DailyPlot({
   )
 }
 
+const weeklySeries = ['income', 'expenses'] as const
+
+function WeekPlot({ days }: { days: Report['days'] }) {
+  const [selected, setSelected] = useState<number>()
+  const weeks = weeklyTotals(days)
+  const values = weeks.flatMap((week) => weeklySeries.map((series) => week[series]))
+  const scale = peak(values)
+  const hasPositive = values.some((value) => BigInt(value) > 0n)
+  const hasNegative = values.some((value) => BigInt(value) < 0n)
+  const mixed = hasPositive && hasNegative
+  const zero = mixed ? 50 : hasNegative ? 0 : 100
+  const active =
+    weeks.find((week) => week.week === selected) ??
+    weeks.find((week) => peak([week.income, week.expenses]) === scale)
+  if (!active || scale === 0n)
+    return (
+      <p className="rounded-control bg-muted p-4 text-sm text-muted-foreground">
+        No income or spending this month.
+      </p>
+    )
+
+  return (
+    <div>
+      <div
+        className="my-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+        aria-hidden="true"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-sm bg-primary" />
+          Income
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="size-2.5 rounded-sm bg-[var(--chart-spending)]" />
+          Spending
+        </span>
+      </div>
+      <div className="week-plot" role="group" aria-label="Weekly income and spending">
+        {weeks.map((week) => (
+          <button
+            key={week.week}
+            type="button"
+            className="week-column"
+            aria-pressed={week.week === active.week}
+            aria-label={
+              'Week ' +
+              week.week +
+              ', income ' +
+              pesos(week.income) +
+              ', spending ' +
+              pesos(week.expenses)
+            }
+            onClick={() => setSelected(week.week)}
+            onFocus={() => setSelected(week.week)}
+            onPointerEnter={(event) => {
+              if (
+                event.pointerType === 'mouse' &&
+                !document.activeElement?.matches('.week-column:focus-visible')
+              )
+                setSelected(week.week)
+            }}
+          >
+            <span className="week-pair" aria-hidden="true">
+              {mixed && <span className="plot-zero" style={{ top: zero + '%' }} />}
+              {weeklySeries.map((series) => {
+                const negative = BigInt(week[series]) < 0n
+                return (
+                  <span key={series} className="week-lane">
+                    <i
+                      className="week-bar"
+                      data-series={series}
+                      data-negative={negative}
+                      style={{
+                        height: barPercent(week[series], scale) * (mixed ? 0.5 : 1) + '%',
+                        ...(negative ? { top: zero + '%' } : { bottom: 100 - zero + '%' }),
+                      }}
+                    />
+                  </span>
+                )
+              })}
+            </span>
+            <span>Week {week.week}</span>
+          </button>
+        ))}
+      </div>
+      <div
+        role="group"
+        aria-live="polite"
+        aria-label="Selected week"
+        className="week-readout mt-3 text-sm"
+      >
+        <span className="week-dates text-muted-foreground">
+          {dayLabel(active.start)} – {dayLabel(active.end)}
+        </span>
+        <div className="grid min-w-0 gap-0.5">
+          <span className="text-xs text-muted-foreground">Income</span>
+          <strong>
+            <Amount value={active.income} />
+          </strong>
+        </div>
+        <div className="grid min-w-0 gap-0.5">
+          <span className="text-xs text-muted-foreground">Spending</span>
+          <strong>
+            <Amount value={active.expenses} />
+          </strong>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function MonthChart({ days }: { days: Report['days'] }) {
   const [series, setSeries] = useState<Series>('movement')
+  const [daily, setDaily] = useState(false)
   const masked = usePrivacy((state) => state.masked)
   const scale = peak(days.map((day) => day[series]))
   return (
-    <section className="panel" aria-labelledby="monthly-chart">
-      <h3 id="monthly-chart" className="section-title">
-        Daily totals
-      </h3>
-      <div className="segmented my-3" role="group" aria-label="Chart measure">
-        {(['movement', 'income', 'expenses'] as const).map((item) => (
+    <section className="panel glass chart-glass" aria-labelledby="monthly-chart">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="monthly-chart" className="section-title">
+          Cash flow
+        </h3>
+        <div className="segmented" role="group" aria-label="Chart period">
           <button
-            key={item}
-            type="button"
-            aria-pressed={series === item}
-            onClick={() => setSeries(item)}
             className="segment"
+            type="button"
+            aria-pressed={!daily}
+            onClick={() => setDaily(false)}
           >
-            {choices[item]}
+            Weekly
           </button>
-        ))}
+          <button
+            className="segment"
+            type="button"
+            aria-pressed={daily}
+            onClick={() => setDaily(true)}
+          >
+            Daily
+          </button>
+        </div>
       </div>
       {masked ? (
         <p className="rounded-control bg-muted p-5 text-sm text-muted-foreground">
           Chart hidden while amounts are masked.
         </p>
-      ) : (
+      ) : daily ? (
         <>
+          <div className="segmented my-3" role="group" aria-label="Chart measure">
+            {(['movement', 'income', 'expenses'] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={series === item}
+                onClick={() => setSeries(item)}
+                className="segment"
+              >
+                {choices[item]}
+              </button>
+            ))}
+          </div>
           {scale === 0n ? (
             <p className="rounded-control bg-muted p-5 text-sm text-muted-foreground">
               No movement for this measure.
@@ -226,6 +357,8 @@ export function MonthChart({ days }: { days: Report['days'] }) {
             </table>
           </details>
         </>
+      ) : (
+        <WeekPlot key={days[0]?.date} days={days} />
       )}
     </section>
   )

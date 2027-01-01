@@ -69,7 +69,7 @@ export function Home({ profile, showOverview }: { profile: Profile; showOverview
     <>
       <PageHeading actions={<Today />}>Home</PageHeading>
       <div className="page-stack @min-[48rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="balance-surface grid content-center gap-4 p-[var(--panel-padding)] sm:min-h-56">
+        <section className="balance-surface glass grid content-center gap-4 p-[var(--panel-padding)] sm:min-h-56">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Welcome to Money Tracker
           </h2>
@@ -77,18 +77,14 @@ export function Home({ profile, showOverview }: { profile: Profile; showOverview
             Add a wallet to start tracking your balances and activity.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild className="bg-white text-[#19372e] hover:bg-white/90">
+            <Button asChild>
               <Link to="/accounts/new">
                 <Plus aria-hidden />
                 Add wallet
               </Link>
             </Button>
             {showOverview && (
-              <Button
-                className="text-white hover:bg-white/10 hover:text-white"
-                variant="ghost"
-                onClick={showOverview}
-              >
+              <Button variant="outline" onClick={showOverview}>
                 View overview
               </Button>
             )}

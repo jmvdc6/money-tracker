@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Plus } from 'lucide-react'
-import { PageHeading } from '@/components/ui/page-heading'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { dayLabel, today } from '@/features/accounts/model'
+import type { WalletStore } from '@/features/accounts/store'
+import { WalletDeck } from './wallet-deck'
 import { kindNames } from '@/features/activity/model'
 import type { Profile } from '@/features/auth/service'
 import { Home } from '@/features/home/home'
-import { usePrivacy } from '@/features/settings/privacy'
 import { Categories, MonthChart } from './charts'
 import {
   metrics,
@@ -22,22 +22,6 @@ import {
   type Selection,
 } from './model'
 import type { OverviewStore } from './store'
-
-export function MaskButton({ className }: { className?: string }) {
-  const { masked, setMasked } = usePrivacy()
-  const Icon = masked ? EyeOff : Eye
-  return (
-    <Button
-      variant="ghost"
-      className={className ?? 'px-3'}
-      aria-pressed={masked}
-      onClick={() => setMasked(!masked)}
-    >
-      <Icon aria-hidden />
-      Mask amounts
-    </Button>
-  )
-}
 
 function Drill({
   owner,
@@ -138,21 +122,15 @@ function MetricCard({
   metric,
   value,
   open,
-  onBalance = false,
 }: {
-  onBalance?: boolean
   metric: Metric
   value: string
   open: (selection: Selection) => void
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => open({ metric })}
-      className={onBalance ? 'balance-cell' : 'summary-cell'}
-    >
+    <button type="button" onClick={() => open({ metric })} className="summary-cell">
       <span className="block text-sm text-muted-foreground">{metrics[metric]}</span>
-      <strong className="mt-1 block text-lg font-semibold tracking-tight @min-[38rem]:text-xl">
+      <strong className="metric-amount mt-1 block font-semibold tracking-tight">
         <Amount value={value} />
       </strong>
     </button>
@@ -228,7 +206,7 @@ function MonthPicker({
   }
   return (
     <form
-      className="segmented items-center"
+      className="month-chooser flex min-w-0 flex-wrap items-center gap-1"
       onSubmit={(event) => {
         event.preventDefault()
         if (valid) select(valid)
@@ -236,7 +214,8 @@ function MonthPicker({
     >
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
+        size="icon"
         aria-label="Previous month"
         disabled={month <= '0001-01-01'}
         onClick={() => select(moveMonth(month, -1))}
@@ -247,7 +226,7 @@ function MonthPicker({
         <span className="sr-only">Month</span>
         <input
           type="month"
-          className="field-input w-auto max-w-[150px] px-2 text-sm"
+          className="field-input glass-control w-auto max-w-40 rounded-full px-3 text-sm"
           min="0001-01"
           max={current.slice(0, 7)}
           value={entered}
@@ -256,27 +235,32 @@ function MonthPicker({
       </label>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
+        size="icon"
         aria-label="Next month"
         disabled={month >= current}
         onClick={() => select(moveMonth(month, 1))}
       >
         <ChevronRight aria-hidden />
       </Button>
-      <Button
-        type="submit"
-        variant="ghost"
-        className="px-2.5"
-        disabled={!valid || valid === month}
-        aria-label="Apply month"
-      >
-        Apply
-      </Button>
+      {entered !== month.slice(0, 7) && (
+        <Button type="submit" variant="outline" disabled={!valid} aria-label="Apply month">
+          Apply
+        </Button>
+      )}
     </form>
   )
 }
 
-export function OverviewHome({ profile, store }: { profile: Profile; store: OverviewStore }) {
+export function OverviewHome({
+  profile,
+  store,
+  walletStore,
+}: {
+  profile: Profile
+  store: OverviewStore
+  walletStore: WalletStore
+}) {
   const current = today().slice(0, 7) + '-01'
   const [month, setMonth] = useState(current)
   const [showEmptyOverview, setShowEmptyOverview] = useState(false)
@@ -321,52 +305,49 @@ export function OverviewHome({ profile, store }: { profile: Profile; store: Over
     selection?.category?.name ?? (selection ? metrics[selection.metric] : 'Contributing records')
   return (
     <>
-      <PageHeading
-        actions={
-          <>
-            <MaskButton />
-            <Button asChild>
-              <Link to="/transactions/new">
-                <Plus aria-hidden />
-                Add transaction
-              </Link>
-            </Button>
-          </>
-        }
-      >
-        Home
-      </PageHeading>
-      <section className="balance-surface mb-8" aria-labelledby="today-balances">
+      <h1 className="sr-only">Home</h1>
+      <section className="overview-heading" aria-labelledby="today-balances">
         <button
           type="button"
           className="balance-lead"
           onClick={() => setSelection({ metric: 'available' })}
         >
-          <span className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-            <span id="today-balances" className="font-semibold">
-              Available balance
-            </span>
-            <time
-              dateTime={data.today}
-              title={dayLabel(data.today)}
-              aria-label={'Today, ' + dayLabel(data.today)}
-            >
-              Today
-            </time>
+          <span id="today-balances" className="block text-sm font-semibold text-muted-foreground">
+            Available balance
           </span>
-          <strong className="balance-number mt-2 block" data-testid="available-balance">
-            <Amount value={data.available} />
+          <strong className="balance-number mt-1.5 block" data-testid="available-balance">
+            <Amount value={data.available} splitDecimals />
           </strong>
+          <time
+            className="mt-1 block text-xs text-muted-foreground"
+            dateTime={data.today}
+            title={dayLabel(data.today)}
+            aria-label={'Today, ' + dayLabel(data.today)}
+          >
+            Today
+          </time>
         </button>
-        <div className="measure-grid border-t">
-          <MetricCard metric="assets" value={data.assets} open={setSelection} onBalance />
-          <MetricCard metric="liabilities" value={data.liabilities} open={setSelection} onBalance />
-          <MetricCard metric="netWorth" value={data.netWorth} open={setSelection} onBalance />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <MonthPicker month={month} current={current} change={setMonth} />
+          <Button asChild>
+            <Link to="/transactions/new">
+              <Plus aria-hidden />
+              Add transaction
+            </Link>
+          </Button>
         </div>
       </section>
-      <section className="mb-7" aria-labelledby="monthly-overview">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <div className="overview-spread mb-7">
+        <div className="min-w-0">
+          <WalletDeck owner={profile.user_id} store={walletStore} />
+          <div className="measure-grid mt-2 border-y">
+            <MetricCard metric="netWorth" value={data.netWorth} open={setSelection} />
+            <MetricCard metric="assets" value={data.assets} open={setSelection} />
+            <MetricCard metric="liabilities" value={data.liabilities} open={setSelection} />
+          </div>
+        </div>
+        <section aria-labelledby="monthly-overview" className="min-w-0">
+          <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
             <h2 id="monthly-overview" className="section-title">
               {monthName(month)}
             </h2>
@@ -374,56 +355,55 @@ export function OverviewHome({ profile, store }: { profile: Profile; store: Over
               {month === current ? 'Month to date' : 'Monthly totals'}
             </p>
           </div>
-          <MonthPicker month={month} current={current} change={setMonth} />
-        </div>
-        <div className="surface measure-grid">
-          <MetricCard metric="income" value={data.income} open={setSelection} />
-          <MetricCard metric="expenses" value={data.expenses} open={setSelection} />
-          <MetricCard metric="cash" value={data.cash.movement} open={setSelection} />
-        </div>
-        <div className="mt-4 grid items-start gap-4 @min-[50rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <MonthChart days={data.days} />
-          <Categories
-            categories={data.categories}
-            open={(category) => setSelection({ metric: 'category', category })}
-          />
-        </div>
-        <CashBridge cash={data.cash} open={setSelection} />
-      </section>
-      <section aria-labelledby="latest-activity">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="latest-activity" className="section-title">
-            Latest activity
-          </h2>
-          <Link to="/transactions" className="auth-link">
-            View activity
-          </Link>
-        </div>
-        {data.recent.length === 0 ? (
-          <p className="panel text-muted-foreground">
-            Your recorded transactions will appear here.
-          </p>
-        ) : (
-          <ul className="ledger-list">
-            {data.recent.map((item) => (
-              <li key={item.id}>
-                <Link to={'/transactions/' + item.id} className="ledger-row justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium">{item.note || kindNames[item.kind]}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {dayLabel(item.date)} · {item.wallet}
-                      {item.destination ? ' → ' + item.destination : ''}
-                    </p>
-                  </div>
-                  <strong>
-                    <Amount value={item.amount} />
-                  </strong>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <div className="measure-grid mt-3 border-y">
+            <MetricCard metric="income" value={data.income} open={setSelection} />
+            <MetricCard metric="expenses" value={data.expenses} open={setSelection} />
+            <MetricCard metric="cash" value={data.cash.movement} open={setSelection} />
+          </div>
+          <CashBridge cash={data.cash} open={setSelection} />
+        </section>
+      </div>
+      <div className="overview-spread">
+        <Categories
+          categories={data.categories}
+          open={(category) => setSelection({ metric: 'category', category })}
+        />
+        <section aria-labelledby="latest-activity">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="latest-activity" className="section-title">
+              Latest activity
+            </h2>
+            <Link to="/transactions" className="auth-link">
+              View activity
+            </Link>
+          </div>
+          {data.recent.length === 0 ? (
+            <p className="panel text-muted-foreground">
+              Your recorded transactions will appear here.
+            </p>
+          ) : (
+            <ul className="ledger-list">
+              {data.recent.map((item) => (
+                <li key={item.id}>
+                  <Link to={'/transactions/' + item.id} className="ledger-row justify-between">
+                    <div className="min-w-0">
+                      <p className="font-medium">{item.note || kindNames[item.kind]}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {dayLabel(item.date)} · {item.wallet}
+                        {item.destination ? ' → ' + item.destination : ''}
+                      </p>
+                    </div>
+                    <strong>
+                      <Amount value={item.amount} />
+                    </strong>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
       <Dialog
         open={!!selection}
         onOpenChange={(open) => {

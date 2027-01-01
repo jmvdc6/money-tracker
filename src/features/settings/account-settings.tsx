@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { MaskButton } from '@/features/overview/overview'
+import { MaskButton } from './display-controls'
 import type { Profile } from '@/features/auth/service'
 import { usePrivacy } from './privacy'
 

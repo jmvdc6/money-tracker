@@ -1,12 +1,26 @@
 # Progress
 
+## 1 January 2027 · Phase 6.1 Stack implementation
+
+**Application visual approval pending.** Stack applies the selected graphite and glacier-blue treatment to sign-in and recovery, Home, Accounts, Activity, classification, Settings and data export. The floating dock has its own space outside the scrolling workspace.
+
+- Home reads the wallet deck from the owner-scoped Accounts query. Its weekly chart uses signed daily centavo values from the overview report. Daily plots, exact-value tables, contributing-record links and masking remain available.
+- Review the synthetic [desktop dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-1440-dark-chromium-linux.png), [tablet dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-820-light-chromium-linux.png), [phone weekly chart](../tests/e2e/visual.spec.ts-snapshots/chart-390-dark-chromium-linux.png) and [all app captures](../tests/e2e/visual.spec.ts-snapshots).
+- The frozen install, dependency audit, formatting, lint, TypeScript, 38 unit and integration tests, and production build passed. The isolated database passed ledger, RLS and generated-type checks.
+- All 108 Chromium, Firefox and WebKit cases passed in the isolated test environment. They cover 48 screenshot comparisons, ledger reconciliation, isolation, masking, export, 320 px layouts, landscape and 200% text. The new dashboard captures also check that their summary amounts stay on one line.
+- Physical-device and assistive-technology review remains pending. Phase 7 and deployment retain their separate approvals.
+
+## Phase 6.1 · Prototype review
+
+The owner rejected the first visual direction and selected Stack after reviewing three standalone prototypes with the same synthetic finances. The gallery preserves Lens, Folio and Stack in light and dark. [Design review](design-review/index.html)
+
 ## 1 January 2027 · Phase 6.1 Premium UI/UX Redesign
 
-**Visual approval pending.** Phase 7 remains Budgets. Cloudflare Pages configuration and deployment require visual and explicit release approval.
+**First visual direction rejected.** Phase 7 remains Budgets. Cloudflare Pages configuration and deployment require visual and explicit release approval.
 
 - Redesigned sign-in and recovery, Home, Accounts, Activity, classification, Settings and personal data export. Shared theme tokens cover typography, translucent navigation, forms, focus, dialog motion, and phone, tablet and desktop layouts.
 - The dashboard uses its existing ledger report for positions, monthly figures, category amounts and chart data. The chart adds signed scaling, exact day readouts, pointer and keyboard controls, and a masked state.
-- Review the synthetic [desktop dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-1440-light-chromium-linux.png), [phone chart](../tests/e2e/visual.spec.ts-snapshots/chart-390-dark-chromium-linux.png), [tablet account form](../tests/e2e/visual.spec.ts-snapshots/new-wallet-820-light-chromium-linux.png) and [all visual baselines](../tests/e2e/visual.spec.ts-snapshots).
+- The browser captures from this implementation remain in [the first redesign commit](https://github.com/jmvdc6/money-tracker/tree/61b86eb8b5aa770e38ec65d73a18dc50acf7b318/tests/e2e/visual.spec.ts-snapshots).
 - The pinned frozen install, dependency audit, formatting, lint, strict TypeScript, 37 unit and integration tests, and production build passed. The disposable database passed ledger, RLS and generated-type checks. All 105 Chromium, Firefox and WebKit cases passed, including 33 visual cases comparing 48 baselines and checks at 320 px, landscape and 200% text.
 - The schema, RLS policies, posting logic, hosted services, package versions and runtime pins are unchanged. Review on physical devices and with assistive technology remains pending.
 
