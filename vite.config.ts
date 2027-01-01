@@ -4,15 +4,17 @@ import tailwindcss from '@tailwindcss/vite'
 import { loadEnv } from 'vite'
 import { cwd, env } from 'node:process'
 import { defineConfig } from 'vitest/config'
-import { developmentTarget, localTarget } from './scripts/target.ts'
+import { developmentTarget, localTarget, releaseTarget } from './scripts/target.ts'
 
 export default defineConfig(({ mode, command, isPreview }) => {
   const target =
     mode === 'hosted'
       ? developmentTarget(command, !!isPreview, !!env.CI || !!env.VITEST)
-      : localTarget(loadEnv(mode, cwd()))
+      : mode === 'release'
+        ? releaseTarget(command, env)
+        : localTarget(loadEnv(mode, cwd()))
   return {
-    // Only pass the validated pair to the client. Never expose ambient VITE_* values.
+    // Only pass the validated target to the client. Never expose ambient VITE_* values.
     envDir: false,
     envPrefix: [],
     define: { __MONEY_TRACKER_TARGET__: JSON.stringify(target) },

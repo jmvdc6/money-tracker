@@ -13,6 +13,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "dev:hosted": "vite --mode hosted --host 127.0.0.1 --port 5198 --strictPort",
     "build": "pnpm typecheck && vite build",
+    "build:release": "pnpm typecheck && vite build --mode release",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

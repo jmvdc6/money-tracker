@@ -1,15 +1,23 @@
 # Progress
 
+## Phase 6.2 · MVP release
+
+- The owner approved the Phase 6.1 Stack design and authorized the MVP release on Cloudflare Pages. Phase 7 retains its separate approval.
+- The release build uses the pinned runtime and frozen dependency installation. It requires the dedicated Money Tracker URL, a publishable key and the canonical Pages origin. The simulated Pages smoke test passed for security headers, protected deep links, invalid callbacks, origin binding and exclusion of an unrelated environment variable.
+- Read-only identity, wallet, classification, activity and overview audits passed on `money-tracker-dev`. Email registration and confirmation are enabled and anonymous sign-ins are disabled. Hosted email delivery requires a mailbox test. Local database integrity, generated type checks and the high-severity dependency audit passed.
+- Cloudflare showed `money-tracker-euy.pages.dev` in project setup. Publication and the production Auth redirect are pending.
+
 ## Phase 6.1 · Light glass and action alignment
 
 - Strengthened light-mode translucency, reflected edges and blue-gray depth. The wallet deck, chart, dock and sign-in use the stronger frost. Reading panels use a denser fill with blur and an opaque fallback.
 - Grouped the month field and its navigation into a popover so the month trigger and Add transaction stay together on the dashboard. Centered header actions and gave activity details and privacy settings deliberate layouts at narrow widths.
 
 - Verified the dashboard action row at 320, 390, 820 and 1440 px, page-header alignment at 320 px, and label reflow at 200% in Chromium, Firefox and WebKit. Refreshed and reviewed the 48 app captures. Formatting, lint, type checking, 38 unit and integration tests, and the production build passed.
+- A single glass bubble now slides between the active dock tabs and moves instantly with reduced motion. The compiled animation passed Chrome checks at 320, 820 and 1440 px in both themes. The database-backed shell regression covers the route transition and reduced motion.
 
 ## 1 January 2027 · Phase 6.1 Stack implementation
 
-**Application visual approval pending.** Stack applies the selected graphite and glacier-blue treatment to sign-in and recovery, Home, Accounts, Activity, classification, Settings and data export. The floating dock has its own space outside the scrolling workspace.
+Stack applies the selected graphite and glacier-blue treatment to sign-in and recovery, Home, Accounts, Activity, classification, Settings and data export. The floating dock has its own space outside the scrolling workspace.
 
 - Home reads the wallet deck from the owner-scoped Accounts query. Its weekly chart uses signed daily centavo values from the overview report. Daily plots, exact-value tables, contributing-record links and masking remain available.
 - Review the synthetic [desktop dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-1440-dark-chromium-linux.png), [tablet dashboard](../tests/e2e/visual.spec.ts-snapshots/overview-820-light-chromium-linux.png), [phone weekly chart](../tests/e2e/visual.spec.ts-snapshots/chart-390-dark-chromium-linux.png) and [all app captures](../tests/e2e/visual.spec.ts-snapshots).

@@ -28,12 +28,29 @@ test('deep links, system mode and explicit preference survive navigation', async
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
 })
 
-test('the dock stays reachable and marks the active route', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/home$/)
+test('the dock moves its active bubble and responds to reduced motion', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Main' })
   const home = nav.getByRole('link', { name: 'Home' })
   await expect(home).toHaveAttribute('aria-current', 'page')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect
+    .poll(() =>
+      nav.evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element, '::before').transitionDuration),
+      ),
+    )
+    .toBeGreaterThan(0)
+  await nav.evaluate((element) => {
+    element.addEventListener('transitionend', (event) => {
+      if (
+        event instanceof TransitionEvent &&
+        event.pseudoElement === '::before' &&
+        event.propertyName === 'transform'
+      ) {
+        element.setAttribute('data-bubble-slid', 'true')
+      }
+    })
+  })
   const settings = nav.getByRole('link', { name: 'Settings' })
   await settings.focus()
   await page.keyboard.press('Enter')
@@ -41,6 +58,19 @@ test('the dock stays reachable and marks the active route', async ({ page }) => 
   await expect(settings).toHaveAttribute('aria-current', 'page')
   await expect(home).not.toHaveAttribute('aria-current')
   await expect(page.getByRole('main')).toBeFocused()
+  await expect(nav).toHaveAttribute('data-bubble-slid', 'true')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goBack()
+  await expect(home).toHaveAttribute('aria-current', 'page')
+  const bubble = await nav.evaluate((element) => {
+    const style = getComputedStyle(element, '::before')
+    return { x: new DOMMatrixReadOnly(style.transform).m41, duration: style.transitionDuration }
+  })
+  expect(bubble.x).toBe(0)
+  expect(bubble.duration.split(',').every((duration) => Number.parseFloat(duration) === 0)).toBe(
+    true,
+  )
 })
 
 test('dialog restores focus and closes with Escape', async ({ page }) => {

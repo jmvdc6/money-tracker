@@ -5,6 +5,8 @@ import { z } from 'zod'
 
 const publishable = /^sb_publishable_[\w-]+$/
 const projectRef = /^[a-z]{20}$/
+const releaseUrl = 'https://etpnskvitcoczngpfuve.supabase.co'
+const pagesOrigin = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.pages\.dev$/
 const organizations = z.array(z.object({ id: z.string(), name: z.string() }))
 const projects = z.array(
   z.object({
@@ -90,4 +92,16 @@ export function localTarget(config: Record<string, string>) {
       'Expected a local Supabase URL and publishable key. Use dev:hosted for hosted development.',
     )
   return { url, key }
+}
+
+export function releaseTarget(command: string, config: NodeJS.ProcessEnv) {
+  if (command !== 'build') throw Error('Release configuration is only available for a build')
+  const url = config.MONEY_TRACKER_RELEASE_SUPABASE_URL
+  const key = config.MONEY_TRACKER_RELEASE_SUPABASE_PUBLISHABLE_KEY
+  const origin = config.MONEY_TRACKER_RELEASE_ORIGIN
+  if (url !== releaseUrl || !key || !publishable.test(key))
+    throw Error('Release requires the dedicated Money Tracker URL and a publishable key')
+  if (!origin || !pagesOrigin.test(origin) || new URL(origin).origin !== origin)
+    throw Error('Release requires the canonical HTTPS Pages origin')
+  return { url, key, origin }
 }

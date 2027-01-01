@@ -19,7 +19,7 @@ Use blur, low-opacity fills, edge reflections and shadow to express depth in the
 
 ## Components and financial behavior
 
-- Use the shared brand, PageHeading, Button and DialogContent for the shell and feature routes. The dock preserves visible labels, focus and a route indicator. Tabs, wallet controls and dialogs support keyboard focus. Keep the safe-area dock clear of the scroll region.
+- Use the shared brand, PageHeading, Button and DialogContent for the shell and feature routes. The dock preserves visible labels and focus. A single glass indicator slides to the active route and moves instantly with reduced motion. Tabs, wallet controls and dialogs support keyboard focus. Keep the safe-area dock clear of the scroll region.
 - Use the wallet deck to browse active wallets and open their existing detail routes. Read its values through the owner-scoped Accounts query. The full Accounts list, balances, archived accounts and history remain available in Accounts.
 - Keep the reporting-month trigger and Add transaction on one dashboard row at standard phone widths. The month picker contains the date field, previous and next controls, and an explicit apply action. Align page commands to the title center and keep button labels intact at normal text size. Use deliberate stacking for longer action groups or enlarged text.
 - Separate today’s positions from the selected reporting period. The weekly bars group the same signed income and expense centavo amounts as the daily chart in days 1–7, 8–14, 15–21 and 22 through the end of the month. Preserve the signed daily cash movement plot, exact-value table and contributing-record drills. A zero baseline and exact labels distinguish direction without relying on color.

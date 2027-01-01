@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { developmentTarget, hostedTarget, localTarget } from '../../scripts/target'
+import { developmentTarget, hostedTarget, localTarget, releaseTarget } from '../../scripts/target'
 
 const ref = 'a'.repeat(20)
 const org = { id: 'org', name: 'Money Tracker' }
@@ -88,4 +88,52 @@ it('requires a complete loopback configuration for normal development and builds
   ).toThrow()
   for (const invalid of ['', 'sb_secret_fixture', 'legacy'])
     expect(() => localTarget({ ...config, VITE_SUPABASE_PUBLISHABLE_KEY: invalid })).toThrow()
+})
+
+const release = {
+  MONEY_TRACKER_RELEASE_SUPABASE_URL: 'https://etpnskvitcoczngpfuve.supabase.co',
+  MONEY_TRACKER_RELEASE_SUPABASE_PUBLISHABLE_KEY: key,
+  MONEY_TRACKER_RELEASE_ORIGIN: 'https://money-tracker-fixture.pages.dev',
+}
+
+it('requires explicit release variables and binds the build to its canonical origin', () => {
+  expect(releaseTarget('build', { ...release, VITE_SECRET: 'ignored' })).toEqual({
+    url: release.MONEY_TRACKER_RELEASE_SUPABASE_URL,
+    key,
+    origin: release.MONEY_TRACKER_RELEASE_ORIGIN,
+  })
+  expect(() => releaseTarget('build', {})).toThrow()
+  expect(() => releaseTarget('serve', release)).toThrow()
+})
+
+it('refuses a different project or a non-publishable key in a release build', () => {
+  expect(() =>
+    releaseTarget('build', {
+      ...release,
+      MONEY_TRACKER_RELEASE_SUPABASE_URL: 'https://' + ref + '.supabase.co',
+    }),
+  ).toThrow()
+  for (const invalid of ['', 'sb_secret_fixture', 'legacy'])
+    expect(() =>
+      releaseTarget('build', {
+        ...release,
+        MONEY_TRACKER_RELEASE_SUPABASE_PUBLISHABLE_KEY: invalid,
+      }),
+    ).toThrow()
+})
+
+it.each([
+  'http://money.pages.dev',
+  'https://branch.money.pages.dev',
+  'https://money.pages.dev.evil.example',
+  'https://money.pages.dev:443',
+  'https://money.pages.dev/',
+  'https://money.pages.dev?x=1',
+  'https://money.pages.dev#',
+  'https://user@money.pages.dev',
+  'https://money.pages.dev\n',
+])('rejects noncanonical Pages origins %j', (origin) => {
+  expect(() =>
+    releaseTarget('build', { ...release, MONEY_TRACKER_RELEASE_ORIGIN: origin }),
+  ).toThrow()
 })

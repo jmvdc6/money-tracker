@@ -180,11 +180,11 @@ export function createIdentity(url: string, key: string) {
 
 export type Identity = ReturnType<typeof createIdentity>
 
-declare const __MONEY_TRACKER_TARGET__: { url: string; key: string } | null
+declare const __MONEY_TRACKER_TARGET__: { url: string; key: string; origin?: string } | null
 
 export function configuredIdentity() {
   const target = __MONEY_TRACKER_TARGET__
-  if (!target) return null
+  if (!target || (target.origin && target.origin !== location.origin)) return null
   try {
     return createIdentity(target.url, target.key)
   } catch {

@@ -8,7 +8,7 @@ Phase 6.1 applies the approved Stack direction through the shared [design system
 
 ## Hosted development on this Mac
 
-Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Cloudflare Pages configuration waits for visual approval of Phase 6.1 and explicit release approval.
+Use the [hosted setup and verification guide](docs/HOSTED_SUPABASE.md) for the separate **money-tracker-dev** Free project. After the target is verified, configured and migrated with approval, run `nvm use`, `pnpm install --frozen-lockfile` and `pnpm dev:hosted`. Open [Money Tracker](http://127.0.0.1:5198). Keep the CLI signed in locally. The ignored `.env.hosted.local` contains only the verified project reference. No Docker is needed for this workflow. Follow the [Phase 6.2 release settings](docs/DEPLOYMENT.md) for Cloudflare Pages.
 
 ### Try the account workflow
 
