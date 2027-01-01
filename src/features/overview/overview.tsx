@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Popover } from 'radix-ui'
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -198,57 +199,97 @@ function MonthPicker({
   current: string
   change: (month: string) => void
 }) {
+  const [open, setOpen] = useState(false)
   const [entered, setEntered] = useState(month.slice(0, 7))
   const valid = monthInput(entered, current)
+  const fullMonth = monthName(month)
+
   function select(next: string) {
+    setOpen(false)
     change(next)
-    setEntered(next.slice(0, 7))
   }
+
   return (
-    <form
-      className="month-chooser flex min-w-0 flex-wrap items-center gap-1"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (valid) select(valid)
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) setEntered(month.slice(0, 7))
       }}
     >
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label="Previous month"
-        disabled={month <= '0001-01-01'}
-        onClick={() => select(moveMonth(month, -1))}
-      >
-        <ChevronLeft aria-hidden />
-      </Button>
-      <label className="grid min-w-0 gap-1 text-sm font-medium">
-        <span className="sr-only">Month</span>
-        <input
-          type="month"
-          className="field-input glass-control w-auto max-w-40 rounded-full px-3 text-sm"
-          min="0001-01"
-          max={current.slice(0, 7)}
-          value={entered}
-          onChange={(event) => setEntered(event.target.value)}
-        />
-      </label>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label="Next month"
-        disabled={month >= current}
-        onClick={() => select(moveMonth(month, 1))}
-      >
-        <ChevronRight aria-hidden />
-      </Button>
-      {entered !== month.slice(0, 7) && (
-        <Button type="submit" variant="outline" disabled={!valid} aria-label="Apply month">
-          Apply
+      <Popover.Trigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          className="month-trigger"
+          aria-label={'Choose reporting month, ' + fullMonth}
+        >
+          <span className="month-long">{fullMonth}</span>
+          <span className="month-short">{monthName(month, 'short')}</span>
+          <ChevronDown aria-hidden />
         </Button>
-      )}
-    </form>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={8}
+          collisionPadding={12}
+          className="period-popover glass"
+          aria-label="Reporting month"
+        >
+          <form
+            className="grid gap-3"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (valid) select(valid)
+            }}
+          >
+            <label htmlFor="reporting-month" className="text-sm font-semibold">
+              Month
+            </label>
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Previous month"
+                disabled={month <= '0001-01-01'}
+                onClick={() => select(moveMonth(month, -1))}
+              >
+                <ChevronLeft aria-hidden />
+              </Button>
+              <input
+                id="reporting-month"
+                type="month"
+                className="field-input px-2 text-sm"
+                min="0001-01"
+                max={current.slice(0, 7)}
+                value={entered}
+                onChange={(event) => setEntered(event.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Next month"
+                disabled={month >= current}
+                onClick={() => select(moveMonth(month, 1))}
+              >
+                <ChevronRight aria-hidden />
+              </Button>
+            </div>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={!valid || valid === month}
+              aria-label="Apply month"
+            >
+              Apply month
+            </Button>
+          </form>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
 
@@ -327,9 +368,9 @@ export function OverviewHome({
             Today
           </time>
         </button>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="overview-actions">
           <MonthPicker month={month} current={current} change={setMonth} />
-          <Button asChild>
+          <Button asChild className="overview-add">
             <Link to="/transactions/new">
               <Plus aria-hidden />
               Add transaction

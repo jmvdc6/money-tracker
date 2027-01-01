@@ -2,8 +2,16 @@ import { expect, type Page } from '@playwright/test'
 import { z } from 'zod'
 import type { confirmedUser } from './local'
 
+export async function openMonthPicker(page: Page) {
+  const trigger = page.getByRole('button', { name: /^Choose reporting month/ })
+  await expect(trigger).toBeVisible({ timeout: 15000 })
+  await trigger.click()
+  await expect(page.getByRole('dialog', { name: 'Reporting month' })).toBeVisible()
+}
+
 export async function chooseJanuary(page: Page) {
-  await expect(page.getByLabel('Month', { exact: true })).toBeVisible({ timeout: 15000 })
+  await openMonthPicker(page)
+  await expect(page.getByLabel('Month', { exact: true })).toBeVisible()
   await page.getByLabel('Month', { exact: true }).fill('2025-01')
   await page.getByRole('button', { name: 'Apply month' }).click()
   await expect(page.getByRole('heading', { name: 'January 2025', exact: true })).toBeVisible()

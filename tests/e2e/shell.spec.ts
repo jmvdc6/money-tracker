@@ -83,6 +83,33 @@ for (const [width, height] of [
   })
 }
 
+test('compact page actions stay centered on the title row', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const [path, title, action] of [
+    ['/accounts', 'Accounts', 'Add account'],
+    ['/transactions', 'Activity', 'Add transaction'],
+    ['/settings/categories', 'Categories', 'Add category'],
+  ] as const) {
+    await page.goto(path)
+    const heading = page.getByRole('heading', { name: title, exact: true })
+    await expect(heading).toBeVisible()
+    const command = page.locator('.page-heading-actions').getByText(action, { exact: true })
+    const headingBox = await heading.boundingBox()
+    const commandBox = await command.boundingBox()
+    expect(headingBox).not.toBeNull()
+    expect(commandBox).not.toBeNull()
+    expect((headingBox?.x ?? 0) + (headingBox?.width ?? 0)).toBeLessThan(commandBox?.x ?? 0)
+    expect(
+      Math.abs(
+        (headingBox?.y ?? 0) +
+          (headingBox?.height ?? 0) / 2 -
+          (commandBox?.y ?? 0) -
+          (commandBox?.height ?? 0) / 2,
+      ),
+    ).toBeLessThan(2)
+  }
+})
+
 test('text enlarged to 200% reflows without clipping or sideways scrolling', async ({ page }) => {
   test.setTimeout(60000)
   for (const width of [320, 390, 820, 1440]) {

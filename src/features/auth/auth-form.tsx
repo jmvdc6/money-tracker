@@ -112,9 +112,19 @@ export function AuthForm({
           <form.Field name="password" validators={{ onSubmit: passwordSchema }}>
             {(field) => (
               <div>
-                <label className="font-medium" htmlFor="password">
-                  {resetting ? 'New password' : 'Password'}
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-medium" htmlFor="password">
+                    {resetting ? 'New password' : 'Password'}
+                  </label>
+                  {signingIn && (
+                    <Link
+                      className="auth-link shrink-0 text-sm whitespace-nowrap"
+                      to="/forgot-password"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <div className="relative">
                   <input
                     id="password"
@@ -131,6 +141,7 @@ export function AuthForm({
                   <Button
                     variant="ghost"
                     type="button"
+                    size="icon"
                     className="absolute right-0.5 bottom-0"
                     aria-label={visible ? 'Hide password' : 'Show password'}
                     onClick={() => setVisible(!visible)}
@@ -169,9 +180,6 @@ export function AuthForm({
                 </label>
               )}
             </form.Field>
-            <Link className="auth-link" to="/forgot-password">
-              Forgot password?
-            </Link>
           </div>
         )}
         {failure && (

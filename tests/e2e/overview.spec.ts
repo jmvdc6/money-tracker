@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { z } from 'zod'
 import { anonymous, confirmedUser, login } from './local'
-import { chooseJanuary, overviewFixture } from './overview-fixture'
+import { chooseJanuary, openMonthPicker, overviewFixture } from './overview-fixture'
 
 test('MVP overview reconciles, traces a split edit, masks on reload and exports owner data', async ({
   page,
@@ -94,6 +94,7 @@ test('overview and export are owner-only and a past month leaves today balances 
   expect((await anonymous().rpc('overview', { month_start: '2025-01-01' })).error).toBeTruthy()
   await login(page, user.account)
   await chooseJanuary(page)
+  await openMonthPicker(page)
   await page.getByRole('button', { name: 'Previous month' }).click()
   await expect(page.getByRole('heading', { name: 'December 2024' })).toBeVisible()
   await expect(page.getByTestId('available-balance')).toHaveText('₱1,380.00')
@@ -101,6 +102,22 @@ test('overview and export are owner-only and a past month leaves today balances 
   for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({ width, height: 850 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    const picker = await page.getByRole('button', { name: /^Choose reporting month/ }).boundingBox()
+    const add = await page.getByRole('link', { name: 'Add transaction' }).boundingBox()
+    expect(picker).not.toBeNull()
+    expect(add).not.toBeNull()
+    expect(Math.abs((picker?.y ?? 0) - (add?.y ?? 0))).toBeLessThan(1)
+    expect(Math.abs((picker?.height ?? 0) - (add?.height ?? 0))).toBeLessThan(1)
+    expect((picker?.x ?? 0) + (picker?.width ?? 0)).toBeLessThan(add?.x ?? 0)
+    await openMonthPicker(page)
+    const month = await page.getByLabel('Month', { exact: true }).boundingBox()
+    for (const name of ['Previous month', 'Next month']) {
+      const arrow = await page.getByRole('button', { name }).boundingBox()
+      expect(arrow).not.toBeNull()
+      expect(Math.abs((arrow?.y ?? 0) - (month?.y ?? 0))).toBeLessThan(2)
+    }
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: /^Choose reporting month/ })).toBeFocused()
   }
 })
 

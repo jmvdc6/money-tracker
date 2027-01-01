@@ -13,7 +13,7 @@ export function PageHeading({
   return (
     <header className={cn('page-heading', className)}>
       <h1 className="page-title min-w-0">{children}</h1>
-      {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="page-heading-actions">{actions}</div>}
     </header>
   )
 }

@@ -22,7 +22,7 @@ export function AccountSettings({ profile }: { profile: Profile }) {
             <dd className="text-muted-foreground">{profile.time_zone}</dd>
           </div>
         </dl>
-        <div className="flex flex-wrap items-center gap-1 border-t pt-2">
+        <div className="settings-actions border-t pt-2">
           <MaskButton />
           <Button asChild variant="ghost" className="px-3">
             <Link to="/data/export">Download personal data</Link>

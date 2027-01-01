@@ -87,7 +87,7 @@ export function ActivityDetail({
             )}
             {data.note && <p className="mt-4 whitespace-pre-wrap">{data.note}</p>}
           </div>
-          <div className="my-5 flex flex-wrap gap-3">
+          <div className="activity-actions my-5">
             {!detail.voided && !blocked && (
               <Button asChild>
                 <Link to={path + '/edit'}>Edit transaction</Link>

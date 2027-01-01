@@ -1,5 +1,12 @@
 # Progress
 
+## Phase 6.1 · Light glass and action alignment
+
+- Strengthened light-mode translucency, reflected edges and blue-gray depth. The wallet deck, chart, dock and sign-in use the stronger frost. Reading panels use a denser fill with blur and an opaque fallback.
+- Grouped the month field and its navigation into a popover so the month trigger and Add transaction stay together on the dashboard. Centered header actions and gave activity details and privacy settings deliberate layouts at narrow widths.
+
+- Verified the dashboard action row at 320, 390, 820 and 1440 px, page-header alignment at 320 px, and label reflow at 200% in Chromium, Firefox and WebKit. Refreshed and reviewed the 48 app captures. Formatting, lint, type checking, 38 unit and integration tests, and the production build passed.
+
 ## 1 January 2027 · Phase 6.1 Stack implementation
 
 **Application visual approval pending.** Stack applies the selected graphite and glacier-blue treatment to sign-in and recovery, Home, Accounts, Activity, classification, Settings and data export. The floating dock has its own space outside the scrolling workspace.

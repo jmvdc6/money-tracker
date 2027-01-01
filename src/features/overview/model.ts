@@ -89,9 +89,9 @@ export type Category = z.infer<typeof categorySchema>
 export type Selection = { metric: Metric; category?: Category }
 export type Series = 'income' | 'expenses' | 'movement'
 
-export function monthName(month: string) {
+export function monthName(month: string, format: 'long' | 'short' = 'long') {
   return new Intl.DateTimeFormat('en-PH', {
-    month: 'long',
+    month: format,
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(month + 'T00:00:00Z'))
