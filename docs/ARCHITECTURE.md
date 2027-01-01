@@ -39,6 +39,12 @@ Home keeps today's positions distinct from the month selector. All amounts, char
 
 Settings stores only the display masking flag on the device. Structured amounts are hidden across Home, Accounts and Activity. Chart shapes and tooltips are removed while masked. Forms that expose saved amounts ask the user to show them. Personal data download fetches the owner's authorized JSON on demand, uses a temporary browser object URL and releases it afterward.
 
+## Budgets
+
+The lazy Budgets routes share the Stack fields, panels and amount masking. Settings links to the budget list and Home shows progress for current periods. The owner-scoped Query cache refreshes after budget or activity writes. The budget adapter handles a missing RPC so the released frontend works with the existing hosted schema until migration approval.
+
+PostgreSQL snapshots the selected scope per period, serializes changes with the owner’s classification lock and appends limit revisions. Reading a budget uses the same signed posting projection as the overview. The adapter keeps monetary values as centavo strings and the interface bounds the progress bar while displaying signed amounts and actual usage. A contributing line links to its posting revision.
+
 ## Extension rules
 
 Create one feature folder per accepted vertical slice. Keep route components focused on composition. Add feature-local validation, data access, view models and tests as needed. Share domain rules for money and periods only after their first use. Keep transport and database types behind typed adapters.

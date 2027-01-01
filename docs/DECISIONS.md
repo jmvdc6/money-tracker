@@ -1,5 +1,11 @@
 # Decisions
 
+## Phase 7 · Budgets
+
+- Store separately dated budget periods. Users can carry a limit forward with **Add next period**. Preserve scope membership and names per period, and append revisions when an active or upcoming period’s limit or warning threshold changes.
+- Use the existing signed expense projection through the current Manila day. Credits count on their posting dates. Show warning and overspending reminders in the workspace.
+- Keep the live frontend compatible while the database update is pending. The Settings link and Home progress appear once the hosted API is available.
+
 ## 1 January 2027 · Overview and MVP
 
 - Keep the workload read-only and calculate figures from postings. Align the daily and category charts, summary cards and drill-downs with the same database functions.

@@ -2,6 +2,14 @@
 
 For hosted development, follow the [target and migration checks](HOSTED_SUPABASE.md). The preflight and post-migration audit in `supabase/checks` are read-only. Keep the rolled-back write tests in `supabase/tests` isolated from normal development data.
 
+## Phase 7 budgets
+
+The [additive migration](../supabase/migrations/20270102000100_budgets.sql) creates private owner-scoped periods, category snapshots, limit revisions and operation receipts. The role can insert budget records and read the relevant ledger projections. Its financial table grants are read-only. The three authenticated RPCs check the caller’s identity.
+
+Start dates are inclusive and internal end dates are exclusive. Periods sharing a scope cannot overlap. A group snapshot includes its own category ID for direct expenses and its existing child IDs. Later renames and new children leave the recorded scope intact. Each limit revision keeps the centavo amount, warning threshold and recorded time. A correction to the ledger updates spending for the affected dates while preserving the original postings and budget limits.
+
+The [SQL regression](../supabase/tests/budgets.sql) verifies owner isolation, idempotency, adjacent dates, snapshots, warning thresholds, edits, reversals, and credits. The [local recovery rehearsal](../supabase/README.md#synthetic-backup-and-restore-rehearsal) includes budget records and spend reconciliation. After an approved rollout, use the [read-only hosted audit](../supabase/checks/hosted-budgets.sql). If verification fails, roll back the frontend revision as needed and review a forward migration before making further database changes.
+
 ## Phase 2 identity foundation
 
 The [first migration](../supabase/migrations/20261230000100_identity_and_journal.sql) creates five private tables in `ledger`. The [local runbook](../supabase/README.md) covers installation, schema checks and a synthetic restore. The owner approved this migration for the separate development project. It was applied and verified there.

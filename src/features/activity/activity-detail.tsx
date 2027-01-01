@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
@@ -52,6 +52,17 @@ export function ActivityDetail({
   historyOnly: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!historyOnly || !hash.startsWith('#posting-')) return
+    const posting = document.getElementById(hash.slice(1))
+    if (!posting) return
+    const frame = requestAnimationFrame(() => {
+      posting.focus({ preventScroll: true })
+      posting.scrollIntoView?.({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [detail.id, hash, historyOnly])
   const path = '/transactions/' + detail.id
   const data = detail.current.payload
   const blocked = detail.refunds.some((link) => !link.voided)
@@ -204,7 +215,7 @@ export function ActivityDetail({
       {historyOnly && (
         <ol className="grid gap-4">
           {detail.history.map((entry) => (
-            <li className="panel" key={entry.entryId}>
+            <li className="panel" id={'posting-' + entry.entryId} tabIndex={-1} key={entry.entryId}>
               <div className="flex flex-wrap justify-between gap-2 font-semibold">
                 <h2>
                   {entry.reversal

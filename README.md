@@ -37,6 +37,10 @@ Transaction entry requires the Phase 5 migration. It has been applied and verifi
 - Open **Settings → Download personal data** for owner-only JSON with original and reversed entries. This MVP download contains unmasked amounts in centavos and supports up to 5,000 records.
 - The overview and download are available on the verified Money Tracker Free development project. The disposable local stack supports regression testing.
 
+### Set spending limits
+
+Open **Settings → Budgets** after the database update. Choose a calendar month or inclusive custom dates, expense categories, a limit and a warning threshold. Current budgets appear on Home. Open a budget to see the exact signed contributing lines, review limit history or add its next period. Credits reduce spending on their posting dates and the original ledger records stay available.
+
 ## Local setup
 
 Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.

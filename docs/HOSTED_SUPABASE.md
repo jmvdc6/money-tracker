@@ -48,6 +48,10 @@ Treat the two wallet migrations as one approved change. Check the local rebuild 
 
 Compare the exact migration dry run and pre-migration wallet balances and journal rows on the dedicated development project. After approval and application, run the [read-only overview audit](../supabase/checks/hosted-overview.sql). Expect three guarded API reads, three scoped reader functions, 12 owner policies and zero reader write grants. The [overview SQL assertions](../supabase/tests/overview.sql) reconcile wallet balances, monthly cash movement, daily chart totals and signed category drill records. They also check owner isolation and export counts and amounts. Run hosted fixtures only with explicit approval and confirm that post-rollback counts and digests equal the pre-test baseline.
 
+## Verify the budgets migration
+
+Confirm that the explicit-target dry run lists only `20270102000100_budgets.sql` and obtain approval before applying it. Keep backups and approval records outside the application. After approval, compare the existing ledger and wallet evidence, then run the [read-only budget audit](../supabase/checks/hosted-budgets.sql). Expect four restricted tables, three guarded RPCs, three scoped functions, zero financial write grants and zero incomplete or overlapping periods. The [budget SQL regression](../supabase/tests/budgets.sql) uses rolled-back synthetic rows and belongs on the isolated local stack.
+
 ## Cost and release controls
 
 Check [pricing](https://supabase.com/pricing) and organization Usage before onboarding and periodically during development. Stay below 500 MB database storage per project and the shared free quotas including 5 GB egress. Keep storage uploads, paid compute, branching, custom domains, paid mail, PITR and external services off. Use short manual sessions. Allow idle projects to pause after a week. Check status again after resuming. Keep encrypted backups outside the repository before later schema changes.

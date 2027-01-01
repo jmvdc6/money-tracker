@@ -47,6 +47,11 @@ select api.activity_command(gen_random_uuid(),jsonb_build_object(
     'tags',jsonb_build_array(
       (select value->>'id' from jsonb_array_elements(api.label_list()) where value->>'name'='Fixture tag'))
 )) is not null;
+select api.budget_command(gen_random_uuid(),jsonb_build_object(
+    'action','create','kind','monthly','name','Restore budget','start','2025-01-01','end','2025-02-01',
+    'limit','1500','warning',80,'labels',jsonb_build_array(
+      (select value->>'id' from jsonb_array_elements(api.label_list()) where value->>'name'='Transport'))
+)) is not null;
 SQL
 pg_dump -Fc -n api -n ledger --file="$work/fixture.dump" "$db"
 psql -XAt "$db" -c "select pg_get_functiondef('auth.uid()'::regprocedure)" > "$work/uid.sql"
@@ -85,6 +90,11 @@ alter function ledger.overview(date) owner to money_overview_reader;
 alter function ledger.overview_detail(date,text,uuid,text,integer) owner to money_overview_reader;
 alter function ledger.personal_export() owner to money_overview_reader;
 revoke create on schema ledger from money_overview_reader;
+grant create on schema ledger to money_budget_writer;
+alter function ledger.budget_command(uuid,jsonb) owner to money_budget_writer;
+alter function ledger.list_budgets(integer,text) owner to money_budget_writer;
+alter function ledger.budget_detail(uuid,integer) owner to money_budget_writer;
+revoke create on schema ledger from money_budget_writer;
 create trigger money_profile_created after insert on auth.users
   for each row execute function ledger.create_profile();
 create trigger money_profile_seed_categories after insert on auth.users
@@ -124,6 +134,8 @@ select api.activity_detail((api.activity_list('{}')->'rows'->0->>'id')::uuid)->'
 select api.overview('2025-01-01')->>'available',api.overview('2025-01-01')->>'expenses';
 select api.overview_detail('2025-01-01','expenses')->>'total';
 select api.personal_export()->'counts';
+select api.budget_list(0,'past')->'rows'->0->>'spent';
+select api.budget_detail((api.budget_list(0,'past')->'rows'->0->>'id')::uuid,0)->'revisions';
 rollback;
 SQL
 psql -XqAt -v ON_ERROR_STOP=1 "$db" -f "$work/check.sql" > "$work/before"
@@ -132,6 +144,6 @@ cmp "$work/before" "$work/after"
 printf 'Matched. Inspect results in %s/after for %s\n' "$work" "$dest"
 ```
 
-Require identical results, zero net postings, matching per-account totals, 16 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group, tag snapshot, overview, spending drill and export counts. Dispose of the test environment and its scratch data after review.
+Require identical results, zero net postings, matching per-account totals, 20 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group, tag snapshot, overview, spending drill, export counts and the restored budget's 1,000 centavos of spending against its 1,500-centavo limit. Dispose of the test environment and its scratch data after review.
 
 This rehearsal excludes passwords, sessions, hosted Auth recovery and cross-cluster role creation. Before any real migration, follow the [operational backup policy](../docs/planning/assurance.md#portability-backup-and-recovery). Verify the separate project, assigned operator, identity recovery path, checksums and encrypted off-site storage. Keep all backups and extracted SQL outside the repository and CI.

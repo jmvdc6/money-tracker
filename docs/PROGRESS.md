@@ -1,5 +1,13 @@
 # Progress
 
+## Phase 7 · Budgets
+
+- Monthly and custom periods support category limits, in-app warnings, exact contributing lines and Home progress. Category scopes are snapshotted per period. Limit changes retain prior revisions, and **Add next period** carries a limit forward.
+- The isolated rebuild, ledger and ownership checks, generated-type comparison, upgrade and synthetic recovery passed. The upgrade preserved the recorded identities, wallet balances, labels, postings and overview results. The Phase 7 role has zero write grants over financial records.
+- The frozen install, dependency audit, formatting, lint, TypeScript, 53 unit and integration tests, and both production build modes passed. The full 121-case browser regression passed across Chromium, Firefox and WebKit. All ten targeted cases passed again after extending custom-date validation to cover multi-year periods.
+- The hosted dry run on `money-tracker-dev` identified only `20270102000100_budgets.sql`. The frontend remains compatible with the current hosted database while migration approval is pending. Phase 8 remains a separate approval.
+- Reviewed the [phone dark](../tests/e2e/visual.spec.ts-snapshots/budget-390-dark-chromium-linux.png), [tablet light](../tests/e2e/visual.spec.ts-snapshots/budget-820-light-chromium-linux.png) and [desktop light](../tests/e2e/visual.spec.ts-snapshots/budget-1440-light-chromium-linux.png) budget captures.
+
 ## Phase 6.2 · MVP release
 
 - The owner approved the Phase 6.1 Stack design and authorized the MVP release on Cloudflare Pages. Phase 7 retains its separate approval.

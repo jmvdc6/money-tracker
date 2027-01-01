@@ -3,6 +3,7 @@ import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import type { ActivityStore } from '@/features/activity/store'
 import type { OverviewStore } from '@/features/overview/store'
+import type { BudgetStore } from '@/features/budgets/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import {
@@ -14,6 +15,7 @@ import {
   LogOut,
   Shapes,
   Tags,
+  Gauge,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageHeading } from '@/components/ui/page-heading'
@@ -22,10 +24,12 @@ import { Appearance } from '@/features/settings/appearance'
 import { AccountSettings } from '@/features/settings/account-settings'
 import { Brand } from '@/components/ui/brand'
 import { MaskButton, ThemeButton } from '@/features/settings/display-controls'
+import { BudgetHome, useActiveBudgets } from '@/features/budgets/budget-progress'
 
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
 const Activity = lazy(() => import('@/features/activity/activity'))
+const Budgets = lazy(() => import('@/features/budgets/budgets'))
 const PersonalExport = lazy(() => import('@/features/overview/export'))
 const items = [
   { to: '/home', icon: House, label: 'Home' },
@@ -49,6 +53,21 @@ function Navigation() {
   )
 }
 
+function BudgetSettingsLink({ owner, store }: { owner: string; store: BudgetStore }) {
+  const available = useActiveBudgets(owner, store)
+  if (!available.data && !available.isError) return null
+  return (
+    <Link
+      to="/budgets"
+      className="panel flex min-h-11 max-w-full items-center gap-3 text-sm font-semibold hover:text-primary"
+    >
+      <Gauge className="shrink-0 text-primary" size={18} aria-hidden />
+      <span className="grow">Budgets</span>
+      <ChevronRight className="shrink-0 text-muted-foreground" size={16} aria-hidden />
+    </Link>
+  )
+}
+
 export function App({
   profile,
   onSignOut,
@@ -56,6 +75,7 @@ export function App({
   labels,
   activity,
   overview,
+  budgets,
 }: {
   profile: Profile
   onSignOut: () => void
@@ -63,6 +83,7 @@ export function App({
   labels: LabelStore
   activity: ActivityStore
   overview: OverviewStore
+  budgets: BudgetStore
 }) {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -111,7 +132,16 @@ export function App({
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route
               path="/home"
-              element={<OverviewHome profile={profile} store={overview} walletStore={wallets} />}
+              element={
+                <>
+                  <OverviewHome profile={profile} store={overview} walletStore={wallets} />
+                  <BudgetHome owner={profile.user_id} store={budgets} />
+                </>
+              }
+            />
+            <Route
+              path="/budgets/*"
+              element={<Budgets owner={profile.user_id} store={budgets} labels={labels} />}
             />
             <Route path="/data/export" element={<PersonalExport store={overview} />} />
             <Route path="/settings" element={<Navigate to="/settings/appearance" replace />} />
@@ -168,6 +198,7 @@ export function App({
                         </div>
                       </section>
                     </div>
+                    <BudgetSettingsLink owner={profile.user_id} store={budgets} />
                     <Button className="w-fit" variant="outline" onClick={onSignOut}>
                       <LogOut aria-hidden />
                       Sign out

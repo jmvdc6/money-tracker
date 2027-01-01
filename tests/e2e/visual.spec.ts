@@ -282,9 +282,11 @@ for (const [width, height] of [
       await login(page, account)
       await page.goto('/settings/appearance')
       await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Budgets', exact: true })).toBeVisible()
       await page.addStyleTag({
         content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
       })
+
       await expect(page).toHaveScreenshot('settings-' + width + '-' + colorScheme + '.png', {
         animations: 'disabled',
         maxDiffPixelRatio: 0.001,
@@ -335,3 +337,56 @@ for (const [width, height, colorScheme] of [
     }
   })
 }
+
+test('budget period and exact lines in both themes', async ({ page }) => {
+  const user = await confirmedUser()
+  const { bank, travel } = await activityFixture(user)
+  const budget = await user.client.rpc('budget_command', {
+    operation: crypto.randomUUID(),
+    request: {
+      action: 'create',
+      kind: 'monthly',
+      name: 'Transport budget',
+      start: '2025-01-01',
+      end: '2025-02-01',
+      limit: '400000',
+      warning: 80,
+      labels: [travel],
+    },
+  })
+  expect(budget.error).toBeNull()
+  const posting = await user.client.rpc('activity_command', {
+    operation: crypto.randomUUID(),
+    request: {
+      action: 'create',
+      kind: 'expense',
+      date: '2025-01-17',
+      amount: '338000',
+      walletId: bank,
+      note: 'Monthly train pass',
+      parts: [{ amount: '338000', labelId: travel }],
+    },
+  })
+  expect(posting.error).toBeNull()
+  await login(page, user.account)
+  await page.goto('/budgets/' + budget.data)
+  await expect(page.getByRole('link', { name: /Monthly train pass/ })).toBeVisible()
+  await page.addStyleTag({
+    content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+  })
+  for (const [width, height, colorScheme] of [
+    [390, 844, 'dark'],
+    [820, 1180, 'light'],
+    [1440, 900, 'light'],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    await expect(page).toHaveScreenshot('budget-' + width + '-' + colorScheme + '.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.001,
+    })
+  }
+})

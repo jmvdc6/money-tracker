@@ -61,6 +61,7 @@ function Authorized({
           labels={identity.labels}
           activity={identity.activity}
           overview={identity.overview}
+          budgets={identity.budgets}
           onSignOut={leave}
         />
       </Suspense>

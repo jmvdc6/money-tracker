@@ -36,6 +36,9 @@ export type Database = {
       activity_command: { Args: { operation: string; request: Json }; Returns: string }
       activity_detail: { Args: { activity_id: string }; Returns: Json }
       activity_list: { Args: { filters: Json }; Returns: Json }
+      budget_command: { Args: { operation: string; request: Json }; Returns: string }
+      budget_detail: { Args: { budget_id: string; page_no: number }; Returns: Json }
+      budget_list: { Args: { page_no: number; period_status: string }; Returns: Json }
       label_command: { Args: { operation: string; request: Json }; Returns: string }
       label_list: { Args: Record<PropertyKey, never>; Returns: Json }
       overview: { Args: { month_start: string }; Returns: Json }
@@ -258,6 +261,158 @@ export type Database = {
             columns: ['user_id', 'activity_id']
             isOneToOne: false
             referencedRelation: 'activity'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      budget_limits: {
+        Row: {
+          limit_minor: number
+          period_id: string
+          recorded_at: string
+          user_id: string
+          version: number
+          warning: number
+        }
+        ComputedFields: never
+        Insert: {
+          limit_minor: number
+          period_id: string
+          recorded_at?: string
+          user_id: string
+          version: number
+          warning: number
+        }
+        Update: {
+          limit_minor?: number
+          period_id?: string
+          recorded_at?: string
+          user_id?: string
+          version?: number
+          warning?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'budget_limits_user_id_period_id_fkey'
+            columns: ['user_id', 'period_id']
+            isOneToOne: false
+            referencedRelation: 'budget_periods'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      budget_periods: {
+        Row: {
+          ends_before: string
+          id: string
+          kind: string
+          name: string
+          series_id: string
+          starts_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ends_before: string
+          id: string
+          kind: string
+          name: string
+          series_id: string
+          starts_on: string
+          user_id: string
+        }
+        Update: {
+          ends_before?: string
+          id?: string
+          kind?: string
+          name?: string
+          series_id?: string
+          starts_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'budget_periods_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['user_id']
+          },
+          {
+            foreignKeyName: 'budget_periods_user_id_series_id_fkey'
+            columns: ['user_id', 'series_id']
+            isOneToOne: false
+            referencedRelation: 'budget_periods'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      budget_receipts: {
+        Row: {
+          fingerprint: string
+          operation_id: string
+          period_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          operation_id: string
+          period_id: string
+          user_id: string
+        }
+        Update: {
+          fingerprint?: string
+          operation_id?: string
+          period_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'budget_receipts_user_id_period_id_fkey'
+            columns: ['user_id', 'period_id']
+            isOneToOne: false
+            referencedRelation: 'budget_periods'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      budget_scopes: {
+        Row: {
+          label_id: string
+          label_name: string
+          period_id: string
+          selected: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          label_id: string
+          label_name: string
+          period_id: string
+          selected: boolean
+          user_id: string
+        }
+        Update: {
+          label_id?: string
+          label_name?: string
+          period_id?: string
+          selected?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'budget_scopes_user_id_label_id_fkey'
+            columns: ['user_id', 'label_id']
+            isOneToOne: false
+            referencedRelation: 'labels'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'budget_scopes_user_id_period_id_fkey'
+            columns: ['user_id', 'period_id']
+            isOneToOne: false
+            referencedRelation: 'budget_periods'
             referencedColumns: ['user_id', 'id']
           },
         ]
@@ -739,6 +894,32 @@ export type Database = {
       activity_detail: { Args: { activity_id: string }; Returns: Json }
       activity_event_summary: { Args: { event_id: string; owner_id: string }; Returns: Json }
       activity_list: { Args: { filters: Json }; Returns: Json }
+      budget_command: { Args: { operation: string; request: Json }; Returns: string }
+      budget_detail: { Args: { budget_id: string; page_no: number }; Returns: Json }
+      budget_lines: {
+        Args: { ends: string; owner_id: string; period_id: string; starts: string }
+        Returns: {
+          amount: number
+          category_name: string
+          day: string
+          entry_id: string
+          label: string
+          line_no: number
+          recorded_at: string
+          reversal: boolean
+          transaction_id: string
+        }[]
+      }
+      budget_summary: {
+        Args: {
+          period: Omit<
+            Database['ledger']['Tables']['budget_periods']['Row'],
+            Database['ledger']['Tables']['budget_periods']['ComputedFields']
+          >
+          spent: number
+        }
+        Returns: Json
+      }
       default_categories: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -750,6 +931,7 @@ export type Database = {
       }
       label_command: { Args: { operation: string; request: Json }; Returns: string }
       label_owner: { Args: Record<PropertyKey, never>; Returns: string }
+      list_budgets: { Args: { page_no: number; period_status: string }; Returns: Json }
       list_labels: { Args: Record<PropertyKey, never>; Returns: Json }
       lock_activity_wallets: { Args: { wallet_ids: string[] }; Returns: undefined }
       lock_labels: { Args: { owner_id: string }; Returns: undefined }

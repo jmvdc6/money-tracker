@@ -21,6 +21,7 @@ function open(path = '/') {
           wallets={{ list: vi.fn(), history: vi.fn(), save: vi.fn() }}
           labels={{ list: vi.fn(), save: vi.fn() }}
           activity={{ list: vi.fn(), detail: vi.fn(), save: vi.fn() }}
+          budgets={{ list: vi.fn().mockResolvedValue(null), detail: vi.fn(), save: vi.fn() }}
           overview={{
             report: vi.fn().mockResolvedValue({
               walletCount: 0,
@@ -78,4 +79,14 @@ it('recovers from an unknown deep link', async () => {
   open('/missing')
   fireEvent.click(screen.getByRole('link', { name: 'Return home' }))
   expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy()
+})
+
+it('keeps the workspace usable when the budgets RPC is unavailable', async () => {
+  open('/budgets')
+  expect(
+    await screen.findByText('Budgets will be available after the database update.'),
+  ).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+  await screen.findByRole('heading', { name: 'Settings' })
+  expect(screen.queryByRole('link', { name: 'Budgets' })).toBeNull()
 })
