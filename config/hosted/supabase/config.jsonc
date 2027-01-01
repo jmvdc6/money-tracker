@@ -8,8 +8,11 @@
     "max_rows": 500,
   },
   "auth": {
-    "site_url": "http://127.0.0.1:5198",
-    "additional_redirect_urls": ["http://127.0.0.1:5198/auth/callback"],
+    "site_url": "https://money-tracker-euy.pages.dev",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:5198/auth/callback",
+      "https://money-tracker-euy.pages.dev/auth/callback",
+    ],
     "enable_anonymous_sign_ins": false,
     "minimum_password_length": 12,
     "jwt_expiry": 900,

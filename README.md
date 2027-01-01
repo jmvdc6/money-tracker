@@ -4,7 +4,7 @@ A mobile-first personal finance tracker for manual entry. Open Accounts to set u
 
 [Sign in](tests/e2e/visual.spec.ts-snapshots/sign-in-1440-light-chromium-linux.png) · [Accounts on phone](tests/e2e/visual.spec.ts-snapshots/accounts-390-light-chromium-linux.png) · [Activity on phone](tests/e2e/visual.spec.ts-snapshots/activity-390-light-chromium-linux.png)
 
-Phase 6.1 applies the approved Stack direction through the shared [design system](docs/DESIGN_SYSTEM.md). Review the responsive light and dark [screen captures](tests/e2e/visual.spec.ts-snapshots). [Phase 7 remains Budgets](docs/ROADMAP.md).
+Phase 6.1 applies the approved Stack direction through the shared [design system](docs/DESIGN_SYSTEM.md). The release is live at [Money Tracker](https://money-tracker-euy.pages.dev). Review the responsive light and dark [screen captures](tests/e2e/visual.spec.ts-snapshots). [Phase 7 remains Budgets](docs/ROADMAP.md).
 
 ## Hosted development on this Mac
 

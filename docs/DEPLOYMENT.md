@@ -1,6 +1,6 @@
 can# Delivery and hosting
 
-Phase 6.2 releases the approved Stack design to Cloudflare Pages. Use the dedicated `money-tracker-dev` Supabase Free project and keep automated fixture databases isolated. A frontend release requires an approved revision. Remote migrations and destructive changes require separate approval.
+Phase 6.2 released the approved Stack design to [Money Tracker on Cloudflare Pages](https://money-tracker-euy.pages.dev). Use the dedicated `money-tracker-dev` Supabase Free project and keep automated fixture databases isolated. A frontend release requires an approved revision. Remote migrations and destructive changes require separate approval.
 
 ## Reproducibility
 
@@ -10,21 +10,21 @@ Run [local setup and checks](../README.md). Keep .nvmrc, .node-version, engines.
 
 ## Cloudflare Pages
 
-Use [Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) and grant the Cloudflare GitHub app access to `jmvdc6/money-tracker` only. Use the Free plan and the assigned `pages.dev` hostname. Use manual production builds and disable preview builds. Add the release variables in Production only.
+Use [Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) and grant the Cloudflare GitHub app access to `jmvdc6/money-tracker` only. Use the Free plan and the assigned `pages.dev` hostname. Production deploys automatically from `main` at the owner's request. Verify every release before pushing or merging to `main`. Add the release variables in Production only.
 
-| Field                                          | Value                                                                                                        |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Build system                                   | v3                                                                                                           |
-| Production branch                              | `main`                                                                                                       |
-| Framework preset                               | None                                                                                                         |
-| Root / output                                  | Repository root / `dist`                                                                                     |
-| NODE_VERSION                                   | `22.24.0`                                                                                                    |
-| PNPM_VERSION                                   | `11.29.1`                                                                                                    |
-| SKIP_DEPENDENCY_INSTALL                        | `1`                                                                                                          |
-| Build command                                  | `node scripts/check-runtime.mjs && pnpm install --frozen-lockfile && pnpm build:release`                     |
-| MONEY_TRACKER_RELEASE_SUPABASE_URL             | `https://etpnskvitcoczngpfuve.supabase.co`                                                                   |
-| MONEY_TRACKER_RELEASE_SUPABASE_PUBLISHABLE_KEY | The verified project's `sb_publishable_…` key from Supabase Project Settings → API Keys                      |
-| MONEY_TRACKER_RELEASE_ORIGIN                   | Assigned HTTPS production origin, such as `https://money-tracker-jmvdc6.pages.dev`, without a trailing slash |
+| Field                                          | Value                                                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Build system                                   | v3                                                                                       |
+| Production branch                              | `main`                                                                                   |
+| Framework preset                               | None                                                                                     |
+| Root / output                                  | Repository root / `dist`                                                                 |
+| NODE_VERSION                                   | `22.24.0`                                                                                |
+| PNPM_VERSION                                   | `11.29.1`                                                                                |
+| SKIP_DEPENDENCY_INSTALL                        | `1`                                                                                      |
+| Build command                                  | `node scripts/check-runtime.mjs && pnpm install --frozen-lockfile && pnpm build:release` |
+| MONEY_TRACKER_RELEASE_SUPABASE_URL             | `https://etpnskvitcoczngpfuve.supabase.co`                                               |
+| MONEY_TRACKER_RELEASE_SUPABASE_PUBLISHABLE_KEY | The verified project's `sb_publishable_…` key from Supabase Project Settings → API Keys  |
+| MONEY_TRACKER_RELEASE_ORIGIN                   | `https://money-tracker-euy.pages.dev`                                                    |
 
 Check the exact Node and pnpm versions in the build log. Release mode requires the verified Supabase URL, a publishable key and a canonical Pages origin. The app enables Auth and API calls only at that origin. Service credentials, database connection strings and SMTP secrets belong outside the build. Protect the site with the static headers in `public/_headers`. Pages serves deep links through its default SPA fallback. Verify direct navigation to `/accounts` and `/auth/callback` and inspect the deployed headers.
 
