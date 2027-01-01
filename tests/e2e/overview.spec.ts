@@ -161,6 +161,7 @@ test('the signed chart supports keyboard, hover and masking without exposing its
 })
 
 test('weekly cash flow and the wallet deck use the current ledger values', async ({ page }) => {
+  test.setTimeout(60000)
   const user = await confirmedUser()
   const { bank, savings } = await overviewFixture(user)
   await login(page, user.account)

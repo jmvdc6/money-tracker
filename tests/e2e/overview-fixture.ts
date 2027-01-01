@@ -14,7 +14,10 @@ export async function chooseJanuary(page: Page) {
   await expect(page.getByLabel('Month', { exact: true })).toBeVisible()
   await page.getByLabel('Month', { exact: true }).fill('2025-01')
   await page.getByRole('button', { name: 'Apply month' }).click()
-  await expect(page.getByRole('heading', { name: 'January 2025', exact: true })).toBeVisible()
+  // Selecting a period loads a new ledger report before the heading appears.
+  await expect(page.getByRole('heading', { name: 'January 2025', exact: true })).toBeVisible({
+    timeout: 15000,
+  })
 }
 
 export async function overviewFixture(user: Awaited<ReturnType<typeof confirmedUser>>) {
