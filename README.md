@@ -39,7 +39,7 @@ Transaction entry requires the Phase 5 migration. It has been applied and verifi
 
 ### Set spending limits
 
-Open **Settings → Budgets** after the database update. Choose a calendar month or inclusive custom dates, expense categories, a limit and a warning threshold. Current budgets appear on Home. Open a budget to see the exact signed contributing lines, review limit history or add its next period. Credits reduce spending on their posting dates and the original ledger records stay available.
+Open **Settings → Budgets**. Choose a calendar month or inclusive custom dates, expense categories, a limit and a warning threshold. Current budgets appear on Home. Open a budget to see the exact signed contributing lines, review limit history or add its next period. Credits reduce spending on their posting dates and the original ledger records stay available.
 
 ## Local setup
 

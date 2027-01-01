@@ -52,6 +52,8 @@ Compare the exact migration dry run and pre-migration wallet balances and journa
 
 Confirm that the explicit-target dry run lists only `20270102000100_budgets.sql` and obtain approval before applying it. Keep backups and approval records outside the application. After approval, compare the existing ledger and wallet evidence, then run the [read-only budget audit](../supabase/checks/hosted-budgets.sql). Expect four restricted tables, three guarded RPCs, three scoped functions, zero financial write grants and zero incomplete or overlapping periods. The [budget SQL regression](../supabase/tests/budgets.sql) uses rolled-back synthetic rows and belongs on the isolated local stack.
 
+The approved hosted migration was applied and verified on 2 January 2027. See the [rollout record](PROGRESS.md#phase-7--budgets).
+
 ## Cost and release controls
 
 Check [pricing](https://supabase.com/pricing) and organization Usage before onboarding and periodically during development. Stay below 500 MB database storage per project and the shared free quotas including 5 GB egress. Keep storage uploads, paid compute, branching, custom domains, paid mail, PITR and external services off. Use short manual sessions. Allow idle projects to pause after a week. Check status again after resuming. Keep encrypted backups outside the repository before later schema changes.

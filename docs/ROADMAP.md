@@ -1,6 +1,6 @@
 # Approved roadmap
 
-Plan approved on 30 December 2026. Phases 1–6 are complete and verified on the dedicated Supabase Free development project. The owner visually approved Stack in Phase 6.1, authorized the Phase 6.2 Cloudflare Pages release and approved Phase 7 Budgets. The Phase 7 hosted migration and Phase 8 Savings each require separate approval. See [progress](PROGRESS.md) for evidence and limitations.
+Plan approved on 30 December 2026. Phases 1–7 are complete and verified on the dedicated Supabase Free project. The owner visually approved Stack in Phase 6.1 and authorized the Phase 6.2 Cloudflare Pages release. The approved Phase 7 migration has been applied and verified. Phase 8 Savings requires separate approval. See [progress](PROGRESS.md) for evidence and limitations.
 
 ## Delivery sequence
 
