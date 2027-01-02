@@ -217,6 +217,7 @@ export function entryCommand(draft: Draft, detail?: Detail, origin?: Detail): Co
     : { action: 'create', ...entry }
 }
 export function activityError(code: string) {
+  if (code === 'PT423') return 'Release the linked savings funds before changing this transfer.'
   if (code === 'PT409')
     return 'Check for archived wallets, linked credits or a refund above the remaining balance.'
   if (code === '40001')

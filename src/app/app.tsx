@@ -3,6 +3,7 @@ import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import type { ActivityStore } from '@/features/activity/store'
 import type { OverviewStore } from '@/features/overview/store'
+import type { SavingsStore } from '@/features/savings/store'
 import type { BudgetStore } from '@/features/budgets/store'
 import type { Profile } from '@/features/auth/service'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
@@ -26,6 +27,9 @@ import { Brand } from '@/components/ui/brand'
 import { MaskButton, ThemeButton } from '@/features/settings/display-controls'
 import { BudgetHome, useActiveBudgets } from '@/features/budgets/budget-progress'
 
+import { SavingsHome, SavingsSettingsLink } from '@/features/savings/goal-progress'
+
+const Goals = lazy(() => import('@/features/savings/goals'))
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
 const Activity = lazy(() => import('@/features/activity/activity'))
@@ -76,6 +80,7 @@ export function App({
   activity,
   overview,
   budgets,
+  savings,
 }: {
   profile: Profile
   onSignOut: () => void
@@ -84,6 +89,7 @@ export function App({
   activity: ActivityStore
   overview: OverviewStore
   budgets: BudgetStore
+  savings: SavingsStore
 }) {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -136,9 +142,11 @@ export function App({
                 <>
                   <OverviewHome profile={profile} store={overview} walletStore={wallets} />
                   <BudgetHome owner={profile.user_id} store={budgets} />
+                  <SavingsHome owner={profile.user_id} store={savings} />
                 </>
               }
             />
+            <Route path="/goals/*" element={<Goals owner={profile.user_id} store={savings} />} />
             <Route
               path="/budgets/*"
               element={<Budgets owner={profile.user_id} store={budgets} labels={labels} />}
@@ -199,6 +207,7 @@ export function App({
                       </section>
                     </div>
                     <BudgetSettingsLink owner={profile.user_id} store={budgets} />
+                    <SavingsSettingsLink owner={profile.user_id} store={savings} />
                     <Button className="w-fit" variant="outline" onClick={onSignOut}>
                       <LogOut aria-hidden />
                       Sign out

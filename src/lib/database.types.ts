@@ -53,6 +53,13 @@ export type Database = {
         Returns: Json
       }
       personal_export: { Args: Record<PropertyKey, never>; Returns: Json }
+      savings_command: { Args: { operation: string; request: Json }; Returns: string }
+      savings_detail: {
+        Args: { contribution_id?: string; goal_id: string; page_no: number }
+        Returns: Json
+      }
+      savings_list: { Args: { archived: boolean; page_no: number }; Returns: Json }
+      savings_wallets: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_history: { Args: { wallet_id: string }; Returns: Json }
       wallet_list: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -712,6 +719,150 @@ export type Database = {
         }
         Relationships: []
       }
+      savings_allocations: {
+        Row: {
+          amount_minor: number
+          goal_id: string
+          id: string
+          recorded_at: string
+          release_of: string | null
+          transfer_id: string | null
+          user_id: string
+          wallet_id: string
+          savings_remaining: number | null
+        }
+        ComputedFields: 'savings_remaining'
+        Insert: {
+          amount_minor: number
+          goal_id: string
+          id?: string
+          recorded_at?: string
+          release_of?: string | null
+          transfer_id?: string | null
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          amount_minor?: number
+          goal_id?: string
+          id?: string
+          recorded_at?: string
+          release_of?: string | null
+          transfer_id?: string | null
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'savings_allocations_user_id_goal_id_fkey'
+            columns: ['user_id', 'goal_id']
+            isOneToOne: false
+            referencedRelation: 'savings_goals'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'savings_allocations_user_id_goal_id_wallet_id_release_of_fkey'
+            columns: ['user_id', 'goal_id', 'wallet_id', 'release_of']
+            isOneToOne: false
+            referencedRelation: 'savings_allocations'
+            referencedColumns: ['user_id', 'goal_id', 'wallet_id', 'id']
+          },
+          {
+            foreignKeyName: 'savings_allocations_user_id_transfer_id_fkey'
+            columns: ['user_id', 'transfer_id']
+            isOneToOne: true
+            referencedRelation: 'activity'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'savings_allocations_user_id_wallet_id_fkey'
+            columns: ['user_id', 'wallet_id']
+            isOneToOne: false
+            referencedRelation: 'wallets'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      savings_goals: {
+        Row: {
+          archived_at: string | null
+          due_on: string | null
+          id: string
+          name: string
+          target_minor: number
+          user_id: string
+          version: number
+          wallet_id: string | null
+          savings_summary: Json | null
+        }
+        ComputedFields: 'savings_summary'
+        Insert: {
+          archived_at?: string | null
+          due_on?: string | null
+          id: string
+          name: string
+          target_minor: number
+          user_id: string
+          version?: number
+          wallet_id?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          due_on?: string | null
+          id?: string
+          name?: string
+          target_minor?: number
+          user_id?: string
+          version?: number
+          wallet_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'savings_goals_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['user_id']
+          },
+          {
+            foreignKeyName: 'savings_goals_user_id_wallet_id_fkey'
+            columns: ['user_id', 'wallet_id']
+            isOneToOne: false
+            referencedRelation: 'wallets'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      savings_receipts: {
+        Row: {
+          fingerprint: string
+          goal_id: string
+          operation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          goal_id: string
+          operation_id: string
+          user_id: string
+        }
+        Update: {
+          fingerprint?: string
+          goal_id?: string
+          operation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'savings_receipts_user_id_goal_id_fkey'
+            columns: ['user_id', 'goal_id']
+            isOneToOne: false
+            referencedRelation: 'savings_goals'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
       transactions: {
         Row: {
           created_at: string
@@ -990,6 +1141,41 @@ export type Database = {
         }[]
       }
       personal_export: { Args: Record<PropertyKey, never>; Returns: Json }
+      savings_command: { Args: { operation: string; request: Json }; Returns: string }
+      savings_detail: {
+        Args: { contribution_id?: string; goal_id: string; page_no: number }
+        Returns: Json
+      }
+      savings_list: { Args: { archived: boolean; page_no: number }; Returns: Json }
+      savings_positions: {
+        Args: { owner_id: string; wallet_filter: string[] }
+        Returns: {
+          archived: boolean
+          balance: number
+          id: string
+          name: string
+          reserved: number
+        }[]
+      }
+      savings_remaining: {
+        Args: {
+          contribution: Omit<
+            Database['ledger']['Tables']['savings_allocations']['Row'],
+            Database['ledger']['Tables']['savings_allocations']['ComputedFields']
+          >
+        }
+        Returns: number
+      }
+      savings_summary: {
+        Args: {
+          goal: Omit<
+            Database['ledger']['Tables']['savings_goals']['Row'],
+            Database['ledger']['Tables']['savings_goals']['ComputedFields']
+          >
+        }
+        Returns: Json
+      }
+      savings_wallets: { Args: Record<PropertyKey, never>; Returns: Json }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
       wallet_read: { Args: { wallet_id: string }; Returns: Json }

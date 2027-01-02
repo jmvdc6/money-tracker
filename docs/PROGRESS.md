@@ -1,5 +1,14 @@
 # Progress
 
+## Phase 8 · Savings
+
+- Added goals with an optional target date and preferred asset wallet, progress on Home, and a contribution history with releases. Stack surfaces, the dock and the Home wallet shuffle are preserved.
+- Local database checks verified that earmarks and releases leave balances intact. Moving funds produces one balanced transfer and one reservation. Income, expenses, assets and cash reconcile with the journal. Concurrent reservations cannot claim the same cash. Spending can leave a visible wallet shortfall, and financially significant edits to a linked transfer require a full release first.
+- The clean rebuild, generated type comparison, previous-schema upgrade and synthetic backup restore passed. The upgrade retained existing balances, Activity, postings, classifications and budget results. Anonymous and cross-owner API access failed as expected.
+- Reviewed [phone dark](../tests/e2e/visual.spec.ts-snapshots/savings-390-dark-chromium-linux.png), [tablet light](../tests/e2e/visual.spec.ts-snapshots/savings-820-light-chromium-linux.png) and [desktop dark](../tests/e2e/visual.spec.ts-snapshots/savings-1440-dark-chromium-linux.png) along with the additional theme captures. Savings layouts were checked down to 320 px.
+- The pinned frozen install, dependency audit, formatting, lint, type checks, 56 unit and integration tests, and the local and release builds passed. The browser suite covered all 137 cases in Chromium, Firefox and WebKit. One Firefox Accounts case hit the login deadline in the parallel run and passed in isolation.
+- The explicit-target dry run on `money-tracker-dev` lists only `20270102050000_savings.sql`. The production frontend supports the current hosted schema, with Savings available once the migration is applied. Hosted migration and Phase 9 approval are pending.
+
 ## Home wallet shuffle
 
 - The front wallet tucks behind the deck as the next wallet and the rear layers advance. Previous reverses the handoff and shifts the rear layers deeper. The selection pill slides between dots and rapid input queues the latest wallet while a shuffle finishes.
@@ -14,7 +23,7 @@
 - The first GitHub run passed 120 cases. Firefox reached the five-second assertion deadline while loading the selected overview month. The shared browser fixture now gives that asynchronous ledger report the same 15-second window as the overview startup. The affected test passed four consecutive runs with two Firefox workers.
 - The hosted dry run on `money-tracker-dev` identified only `20270102000100_budgets.sql`. The owner approved it and it was applied on 2 January 2027.
 - Before migration, an encrypted backup covering application data, Auth and migration history was restored to network-disabled PostgreSQL in memory. All 19 financial and identity fingerprints matched. The owner authorized private on-device backup storage after iCloud reached its storage limit. The same fingerprints matched immediately before and after migration.
-- Read-only hosted checks confirmed the seven approved migration versions, valid journal entries and reversals, matching wallet balances and transaction history, four private budget tables, eight owner policies, three guarded API functions and zero financial write grants for the budget role. Posted expenses matched the budget projection by owner and category. The live Pages route required sign-in, the Auth callback retained its no-store header, and the API rejected anonymous budget reads. Budget write and overlap tests used the disposable stack. Phase 8 remains a separate approval.
+- Read-only hosted checks confirmed the seven approved migration versions, valid journal entries and reversals, matching wallet balances and transaction history, four private budget tables, eight owner policies, three guarded API functions and zero financial write grants for the budget role. Posted expenses matched the budget projection by owner and category. The live Pages route required sign-in, the Auth callback retained its no-store header, and the API rejected anonymous budget reads. Budget write and overlap tests used the disposable stack.
 - Reviewed the [phone dark](../tests/e2e/visual.spec.ts-snapshots/budget-390-dark-chromium-linux.png), [tablet light](../tests/e2e/visual.spec.ts-snapshots/budget-820-light-chromium-linux.png) and [desktop light](../tests/e2e/visual.spec.ts-snapshots/budget-1440-light-chromium-linux.png) budget captures.
 
 ## Phase 6.2 · MVP release

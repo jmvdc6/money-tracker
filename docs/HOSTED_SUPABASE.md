@@ -59,3 +59,9 @@ The approved hosted migration was applied and verified on 2 January 2027. See th
 Check [pricing](https://supabase.com/pricing) and organization Usage before onboarding and periodically during development. Stay below 500 MB database storage per project and the shared free quotas including 5 GB egress. Keep storage uploads, paid compute, branching, custom domains, paid mail, PITR and external services off. Use short manual sessions. Allow idle projects to pause after a week. Check status again after resuming. Keep encrypted backups outside the repository before later schema changes.
 
 Phase 6.2 authorizes Cloudflare Pages for the approved Stack interface with the existing Money Tracker backend. Follow the [release controls](DEPLOYMENT.md) and preserve the existing ledger and Auth data. Keep production verification evidence separate from development and local fixture tests.
+
+## Verify the Savings migration
+
+On the verified `money-tracker-dev` reference, the dry run must list only `20270102050000_savings.sql`. Obtain approval before applying it. Confirm a current encrypted backup and restore it in isolation. Compare existing Auth identities, wallet balances, journal and Activity history, and budget results before and after migration.
+
+Run the [read-only Savings audit](../supabase/checks/hosted-savings.sql) on the same project. It checks the three private tables, four authenticated functions, effective role grants, contribution and release consistency, and active links to posted transfers. Keep [synthetic Savings tests](../supabase/tests/savings.sql) on the disposable local stack. If verification fails, keep the compatible frontend available and investigate a forward database repair before changing hosted data again.

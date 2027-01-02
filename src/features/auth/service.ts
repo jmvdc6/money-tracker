@@ -4,6 +4,7 @@ import { walletStore } from '@/features/accounts/store'
 import { labelStore } from '@/features/classification/store'
 import { activityStore } from '@/features/activity/store'
 import { overviewStore } from '@/features/overview/store'
+import { savingsStore } from '@/features/savings/store'
 import { budgetStore } from '@/features/budgets/store'
 
 export type Profile = Database['api']['Views']['profiles']['Row']
@@ -93,6 +94,7 @@ export function createIdentity(url: string, key: string) {
     activity: activityStore(client),
     overview: overviewStore(client),
     budgets: budgetStore(client),
+    savings: savingsStore(client),
     canReset: () => recovering,
     subscribe(notify: (user: string | null) => void) {
       let active = true

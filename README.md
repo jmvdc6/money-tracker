@@ -41,6 +41,12 @@ Transaction entry requires the Phase 5 migration. It has been applied and verifi
 
 Open **Settings → Budgets**. Choose a calendar month or inclusive custom dates, expense categories, a limit and a warning threshold. Current budgets appear on Home. Open a budget to see the exact signed contributing lines, review limit history or add its next period. Credits reduce spending on their posting dates and the original ledger records stay available.
 
+### Save for a goal
+
+Open **Settings → Savings** to add a target with an optional date and preferred wallet. Active goals appear on Home. **Earmark funds** reserves money in a wallet. **Move and earmark** posts a transfer and reserves the money in the destination in the same commit. Use **Release funds** from a contribution to remove part or all of its reservation. You can archive a goal after releasing its funds and restore it later with its history intact.
+
+Savings reserves existing assets. Spending can leave a wallet short of funds for its reservations. Savings shows that shortfall and checks unreserved funds before accepting a new contribution. The hosted app shows Savings after the dedicated Supabase project receives the approved migration.
+
 ## Local setup
 
 Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.

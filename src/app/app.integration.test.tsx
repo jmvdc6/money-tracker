@@ -22,6 +22,12 @@ function open(path = '/') {
           labels={{ list: vi.fn(), save: vi.fn() }}
           activity={{ list: vi.fn(), detail: vi.fn(), save: vi.fn() }}
           budgets={{ list: vi.fn().mockResolvedValue(null), detail: vi.fn(), save: vi.fn() }}
+          savings={{
+            list: vi.fn().mockResolvedValue(null),
+            detail: vi.fn(),
+            wallets: vi.fn(),
+            save: vi.fn(),
+          }}
           overview={{
             report: vi.fn().mockResolvedValue({
               walletCount: 0,

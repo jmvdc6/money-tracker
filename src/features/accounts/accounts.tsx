@@ -204,6 +204,7 @@ function Screen({ items, store, owner }: { items: Wallet[]; store: WalletStore; 
     onSuccess: async (saved, request) => {
       await cache.invalidateQueries({ queryKey: [owner, 'wallets'] })
       await cache.invalidateQueries({ queryKey: [owner, 'overview'] })
+      await cache.invalidateQueries({ queryKey: [owner, 'savings'] })
       setConfirm(false)
       void navigate(request.action === 'archive' ? '/accounts/archived' : '/accounts/' + saved, {
         replace: true,

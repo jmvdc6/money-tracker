@@ -74,6 +74,16 @@ Use a dedicated API schema and default-deny grants. Enable RLS on every user-own
 
 Write timestamped, forward-compatible migrations. Test a clean local database, previous-schema upgrades, generated type drift, anonymous access and two independent users. Verify backup restoration using synthetic identities. Record reconciliation results before requesting any remote change. Never edit an applied migration, run a remote reset or point this app at Little Chasen POS.
 
+## Savings
+
+Goals store the target in centavos, an optional Manila calendar date and a preferred asset wallet. Each allocation is an immutable signed event tied to one goal and wallet. A release references its original contribution and cannot exceed what remains. Editing goal metadata and archiving an unfunded goal preserve contribution history.
+
+Savings takes the Activity owner lock before ordered wallet row locks. It checks unreserved funds across all goals under those locks. A move uses the existing balanced Activity transfer and records its reservation in the same commit. A receipt makes the full command idempotent. Earmarks and releases create no postings. Savings adds no assets or income and does not subtract expenses or alter the existing budget calculation.
+
+Wallet positions sum actual postings. Ordinary spending and account corrections can reduce backing below a wallet's reservations. Show that wallet-wide shortfall on affected goals. An active transfer-linked contribution blocks changing the transfer's amount, wallets, fee or date and blocks voiding it. Notes and tags remain editable. Once the contribution is fully released, the original transfer can follow the normal Activity workflow.
+
+The data API exposes four authenticated invoker functions. The private Savings role uses owner-scoped RLS, has no direct journal write grants, and can call only the existing guarded transfer command for postings. Release events and receipts are append-only.
+
 ## Relationship map
 
 Each user-owned row includes `user_id` and a stable UUID or composite key. Create unique `(user_id,id)` targets and use owner-qualified foreign keys on **every** relationship, including self-links and join tables. Reject cross-owner references even if an ID is guessed. Use restrictive deletion for journal dependencies. A separately approved account erasure process must handle the entire owner graph.

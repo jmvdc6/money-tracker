@@ -1,5 +1,11 @@
 # Decisions
 
+## Phase 8 · Savings
+
+- Treat a goal as a claim on an existing wallet balance. A reservation and its releases are append-only events. A move and earmark uses one existing transfer and records the reservation atomically. Store money once in the ledger.
+- Reject new reservations above unreserved funds and let ordinary spending expose a wallet-wide shortfall. Retain a linked transfer's money and date while its contribution remains reserved. Release metadata before changing that transfer.
+- Use the existing progress indicator and shared Stack controls. Keep Savings optional until the new RPCs are available. Keep the layout and wallet-deck interactions at their existing entry points.
+
 ## Phase 7 · Budgets
 
 - Store separately dated budget periods. Users can carry a limit forward with **Add next period**. Preserve scope membership and names per period, and append revisions when an active or upcoming period’s limit or warning threshold changes.

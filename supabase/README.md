@@ -52,6 +52,11 @@ select api.budget_command(gen_random_uuid(),jsonb_build_object(
     'limit','1500','warning',80,'labels',jsonb_build_array(
       (select value->>'id' from jsonb_array_elements(api.label_list()) where value->>'name'='Transport'))
 )) is not null;
+select api.savings_command(gen_random_uuid(),jsonb_build_object(
+    'action','reserve','id',api.savings_command(gen_random_uuid(),
+      '{"action":"create","name":"Restore goal","target":"20000"}'),
+    'walletId',api.wallet_list()->0->>'id','amount','7500'
+)) is not null;
 SQL
 pg_dump -Fc -n api -n ledger --file="$work/fixture.dump" "$db"
 psql -XAt "$db" -c "select pg_get_functiondef('auth.uid()'::regprocedure)" > "$work/uid.sql"
@@ -95,6 +100,13 @@ alter function ledger.budget_command(uuid,jsonb) owner to money_budget_writer;
 alter function ledger.list_budgets(integer,text) owner to money_budget_writer;
 alter function ledger.budget_detail(uuid,integer) owner to money_budget_writer;
 revoke create on schema ledger from money_budget_writer;
+grant create on schema ledger to money_savings_writer;
+alter function ledger.savings_command(uuid,jsonb) owner to money_savings_writer;
+alter function ledger.savings_list(boolean,integer) owner to money_savings_writer;
+alter function ledger.savings_detail(uuid,integer,uuid) owner to money_savings_writer;
+alter function ledger.savings_wallets() owner to money_savings_writer;
+alter function ledger.protect_savings_transfer() owner to money_savings_writer;
+revoke create on schema ledger from money_savings_writer;
 create trigger money_profile_created after insert on auth.users
   for each row execute function ledger.create_profile();
 create trigger money_profile_seed_categories after insert on auth.users
@@ -136,6 +148,8 @@ select api.overview_detail('2025-01-01','expenses')->>'total';
 select api.personal_export()->'counts';
 select api.budget_list(0,'past')->'rows'->0->>'spent';
 select api.budget_detail((api.budget_list(0,'past')->'rows'->0->>'id')::uuid,0)->'revisions';
+select api.savings_detail((api.savings_list(false,0)->'rows'->0->>'id')::uuid,0);
+select api.savings_wallets();
 rollback;
 SQL
 psql -XqAt -v ON_ERROR_STOP=1 "$db" -f "$work/check.sql" > "$work/before"
@@ -144,6 +158,6 @@ cmp "$work/before" "$work/after"
 printf 'Matched. Inspect results in %s/after for %s\n' "$work" "$dest"
 ```
 
-Require identical results, zero net postings, matching per-account totals, 20 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group, tag snapshot, overview, spending drill, export counts and the restored budget's 1,000 centavos of spending against its 1,500-centavo limit. Dispose of the test environment and its scratch data after review.
+Require identical results, zero net postings, matching per-account totals, 23 tables with RLS and the restricted function owners. The fixture owner should see one profile, a 14,000-centavo wallet, one 1,000-centavo expense and ten labels. Verify the original category group, tag snapshot, overview, spending drill, export counts and the restored budget's 1,000 centavos of spending against its 1,500-centavo limit. Verify the restored goal reserves 7,500 centavos against the existing 14,000-centavo wallet balance. Dispose of the test environment and its scratch data after review.
 
 This rehearsal excludes passwords, sessions, hosted Auth recovery and cross-cluster role creation. Before any real migration, follow the [operational backup policy](../docs/planning/assurance.md#portability-backup-and-recovery). Verify the separate project, assigned operator, identity recovery path, checksums and encrypted off-site storage. Keep all backups and extracted SQL outside the repository and CI.

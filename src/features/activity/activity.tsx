@@ -65,6 +65,7 @@ function Screen({
         cache.invalidateQueries({ queryKey: [owner, 'labels'] }),
         cache.invalidateQueries({ queryKey: [owner, 'overview'] }),
         cache.invalidateQueries({ queryKey: [owner, 'budgets'] }),
+        cache.invalidateQueries({ queryKey: [owner, 'savings'] }),
       ])
       void navigate('/transactions/' + saved, { replace: true })
     },

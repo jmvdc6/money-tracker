@@ -283,6 +283,7 @@ for (const [width, height] of [
       await page.goto('/settings/appearance')
       await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Budgets', exact: true })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Savings', exact: true })).toBeVisible()
       await page.addStyleTag({
         content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
       })
@@ -388,5 +389,66 @@ test('budget period and exact lines in both themes', async ({ page }) => {
       animations: 'disabled',
       maxDiffPixelRatio: 0.001,
     })
+  }
+})
+
+test('savings goal and contribution form on phone, tablet and desktop', async ({ page }) => {
+  test.setTimeout(65000)
+  const user = await confirmedUser()
+  const { bank } = await activityFixture(user)
+  const goal = await user.client.rpc('savings_command', {
+    operation: crypto.randomUUID(),
+    request: {
+      action: 'create',
+      name: 'Travel reserve and emergency fund',
+      target: '150000',
+      walletId: bank,
+    },
+  })
+  expect(goal.error).toBeNull()
+  const id = z.uuid().parse(goal.data)
+  const reserve = await user.client.rpc('savings_command', {
+    operation: crypto.randomUUID(),
+    request: { action: 'reserve', id, walletId: bank, amount: '62750' },
+  })
+  expect(reserve.error).toBeNull()
+  await login(page, user.account)
+  for (const [width, height, colorScheme] of [
+    [390, 844, 'dark'],
+    [820, 1180, 'light'],
+    [1440, 900, 'light'],
+    [320, 780, 'light'],
+    [820, 1180, 'dark'],
+    [1440, 900, 'dark'],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    const path = '/goals/' + id
+    await page.goto(path)
+    await expect(page.getByRole('progressbar', { name: 'Savings progress' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    await page
+      .locator('main li')
+      .filter({ hasText: 'Earmarked' })
+      .getByText(/Daily bank ·/)
+      .evaluate((element) => {
+        element.textContent = 'Daily bank · 2 Jan 2027'
+      })
+    if (width !== 320) {
+      await expect(page).toHaveScreenshot('savings-' + width + '-' + colorScheme + '.png', {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      })
+    }
+    await page.getByRole('link', { name: 'Contribute' }).click()
+    await expect(page.getByRole('button', { name: 'Earmark funds' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
   }
 })
