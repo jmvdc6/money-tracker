@@ -45,7 +45,7 @@ Open **Settings → Budgets**. Choose a calendar month or inclusive custom dates
 
 Open **Settings → Savings** to add a target with an optional date and preferred wallet. Active goals appear on Home. **Earmark funds** reserves money in a wallet. **Move and earmark** posts a transfer and reserves the money in the destination in the same commit. Use **Release funds** from a contribution to remove part or all of its reservation. You can archive a goal after releasing its funds and restore it later with its history intact.
 
-Savings reserves existing assets. Spending can leave a wallet short of funds for its reservations. Savings shows that shortfall and checks unreserved funds before accepting a new contribution. The hosted app shows Savings after the dedicated Supabase project receives the approved migration.
+Savings reserves existing assets. Spending can leave a wallet short of funds for its reservations. Savings shows that shortfall and checks unreserved funds before accepting a new contribution. Savings is available on the verified Money Tracker Free project.
 
 ## Local setup
 

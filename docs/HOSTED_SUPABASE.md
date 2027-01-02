@@ -65,3 +65,5 @@ Phase 6.2 authorizes Cloudflare Pages for the approved Stack interface with the 
 On the verified `money-tracker-dev` reference, the dry run must list only `20270102050000_savings.sql`. Obtain approval before applying it. Confirm a current encrypted backup and restore it in isolation. Compare existing Auth identities, wallet balances, journal and Activity history, and budget results before and after migration.
 
 Run the [read-only Savings audit](../supabase/checks/hosted-savings.sql) on the same project. It checks the three private tables, four authenticated functions, effective role grants, contribution and release consistency, and active links to posted transfers. Keep [synthetic Savings tests](../supabase/tests/savings.sql) on the disposable local stack. If verification fails, keep the compatible frontend available and investigate a forward database repair before changing hosted data again.
+
+The approved Savings migration was applied and verified on 2 January 2027. See the [rollout record](PROGRESS.md#phase-8--savings).
