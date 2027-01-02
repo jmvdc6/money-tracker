@@ -657,6 +657,172 @@ body:has(.auth-shell)::before {
 .wallet-front:hover {
   border-color: var(--edge);
 }
+.wallet-deck[data-browse] {
+  touch-action: pan-y pinch-zoom;
+}
+.wallet-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wallet-slot,
+.wallet-sizer {
+  grid-area: 1 / 1;
+}
+.wallet-slot {
+  display: grid;
+  min-width: 0;
+}
+/* Size the stack to its tallest card at the current width. */
+.wallet-sizer {
+  visibility: hidden;
+}
+.wallet-departing {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wallet-deck[data-shuffle] {
+    --wallet-slide: -1;
+    --wallet-drift: calc(clamp(0.6rem, 2.5vw, 1.35rem) * var(--wallet-slide));
+    --wallet-turn: calc(4deg * var(--wallet-slide));
+    --wallet-near: calc(-1 * var(--wallet-depth));
+    --wallet-far: calc(var(--wallet-near) * var(--wallet-layers));
+    --wallet-far-scale: calc(1 - var(--wallet-layers) * 0.08);
+    --wallet-enter-depth: var(--wallet-near);
+    --wallet-enter-scale: 0.92;
+    --wallet-exit-depth: var(--wallet-far);
+    --wallet-exit-scale: var(--wallet-far-scale);
+    --wallet-layer-shift: var(--wallet-near);
+    --wallet-layer-scale: 0.92;
+    --wallet-return-shift: calc(var(--wallet-layers) * var(--wallet-depth) * 0.7);
+    isolation: isolate;
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+  }
+  .wallet-deck[data-shuffle='previous'] {
+    --wallet-slide: 1;
+    --wallet-enter-depth: var(--wallet-far);
+    --wallet-enter-scale: var(--wallet-far-scale);
+    --wallet-exit-depth: var(--wallet-near);
+    --wallet-exit-scale: 0.92;
+    --wallet-layer-shift: var(--wallet-depth);
+    --wallet-layer-scale: 1.08;
+    --wallet-return-shift: var(--wallet-depth);
+  }
+  .wallet-deck[data-shuffle] .wallet-layer {
+    animation: wallet-layer-shift 420ms cubic-bezier(0.32, 0.32, 0.42, 1) both;
+  }
+  .wallet-deck[data-shuffle='next'] .wallet-layer:first-child,
+  .wallet-deck[data-shuffle='previous'] .wallet-layer[data-nearest] {
+    animation-name: wallet-layer-fill;
+  }
+  .wallet-deck[data-shuffle] .wallet-slot > .wallet-front {
+    z-index: 1;
+    animation: wallet-rise 420ms cubic-bezier(0.24, 0.8, 0.35, 1) both;
+  }
+  .wallet-deck[data-shuffle] .wallet-departing {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+    animation: wallet-tuck 420ms cubic-bezier(0.24, 0.8, 0.35, 1) both;
+  }
+  .wallet-deck[data-shuffle] .wallet-slot > .wallet-front > span {
+    animation: wallet-reveal-face 420ms ease both;
+  }
+  .wallet-deck[data-shuffle] .wallet-departing > span {
+    animation: wallet-clear-face 420ms ease both;
+  }
+  @keyframes wallet-layer-shift {
+    from {
+      transform: translateY(var(--wallet-layer-shift)) scaleX(var(--wallet-layer-scale));
+    }
+    76% {
+      transform: translateY(calc(var(--wallet-layer-shift) * -0.08)) scaleX(1);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes wallet-layer-fill {
+    from {
+      opacity: 0;
+      transform: translate3d(calc(var(--wallet-drift) * 0.5), var(--wallet-return-shift), 0)
+        scaleX(1.035);
+    }
+    48% {
+      opacity: 0.22;
+      transform: translate3d(
+          calc(var(--wallet-drift) * 0.26),
+          calc(var(--wallet-return-shift) * 0.55),
+          0
+        )
+        scaleX(1.015);
+    }
+    to {
+      opacity: 0.72;
+      transform: none;
+    }
+  }
+  @keyframes wallet-rise {
+    from {
+      opacity: 0.7;
+      transform: translateY(var(--wallet-enter-depth)) scale(var(--wallet-enter-scale));
+    }
+    46% {
+      opacity: 1;
+      transform: translate3d(calc(var(--wallet-drift) * -0.45), -0.2rem, 0)
+        rotate(calc(var(--wallet-turn) * -0.3)) scale(0.98);
+    }
+    78% {
+      transform: translateY(0.06rem) scale(1.008);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes wallet-tuck {
+    from {
+      z-index: 2;
+      opacity: 1;
+      transform: none;
+    }
+    40% {
+      z-index: 2;
+      transform: translate3d(var(--wallet-drift), -0.34rem, 0) rotate(var(--wallet-turn))
+        scale(0.94);
+    }
+    72% {
+      z-index: 0;
+      opacity: 0.28;
+    }
+    to {
+      z-index: 0;
+      opacity: 0;
+      transform: translateY(var(--wallet-exit-depth)) scale(var(--wallet-exit-scale));
+    }
+  }
+  @keyframes wallet-reveal-face {
+    from,
+    42% {
+      opacity: 0;
+    }
+    60%,
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes wallet-clear-face {
+    from,
+    36% {
+      opacity: 1;
+    }
+    50%,
+    to {
+      opacity: 0;
+    }
+  }
+}
 .wallet-control {
   display: flex;
   min-height: 44px;
@@ -667,10 +833,16 @@ body:has(.auth-shell)::before {
   gap: 0.35rem;
   margin-block: 0.4rem;
 }
-.wallet-dot {
+.wallet-dots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--wallet-count), minmax(0, 1fr));
+  width: min(100%, calc(44px * var(--wallet-count)));
+}
+.wallet-dot,
+.wallet-indicator {
   display: grid;
   place-items: center;
-  width: max(44px, 2.15rem);
   min-height: 44px;
   border-radius: 99px;
 }
@@ -682,9 +854,21 @@ body:has(.auth-shell)::before {
   background: var(--edge);
   content: '';
 }
-.wallet-dot[aria-pressed='true']::before {
-  width: 1.2rem;
+.wallet-indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(100% / var(--wallet-count));
+  transform: translateX(calc(var(--wallet-index) * 100%));
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.wallet-indicator::before {
+  width: min(1.2rem, 80%);
+  height: 0.44rem;
+  border-radius: 99px;
   background: var(--accent);
+  content: '';
 }
 .chart-glass {
   background-image: linear-gradient(132deg, var(--reflection), transparent 29%);

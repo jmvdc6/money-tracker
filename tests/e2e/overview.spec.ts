@@ -187,5 +187,137 @@ test('weekly cash flow and the wallet deck use the current ledger values', async
   await expect(page.getByLabel('Selected week')).toContainText('₱500.00')
   await page.getByRole('button', { name: 'Mask amounts' }).click()
   await expect(weeks).toHaveCount(0)
-  await expect(deck.getByLabel('Amount hidden')).toBeVisible()
+  await expect(
+    deck.getByRole('link', { name: /Holiday fund/ }).getByLabel('Amount hidden'),
+  ).toBeVisible()
+})
+
+test('wallet cards shuffle in both directions and keep a stable layout', async ({ page }) => {
+  test.setTimeout(60000)
+  const user = await confirmedUser()
+  await overviewFixture(user)
+  const added = await user.client.rpc('wallet_command', {
+    operation: crypto.randomUUID(),
+    request: {
+      action: 'create',
+      kind: 'bank',
+      name: 'Reserve wallet for household bills and emergency travel',
+      date: '2025-01-01',
+      amount: '0',
+      available: true,
+    },
+  })
+  expect(added.error).toBeNull()
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await login(page, user.account)
+  const deck = page.getByRole('region', { name: 'Your wallets' })
+  const stack = deck.locator('.wallet-deck')
+  const indicator = deck.locator('.wallet-indicator')
+  const next = deck.getByRole('button', { name: 'Next wallet' })
+  const previous = deck.getByRole('button', { name: 'Previous wallet' })
+  await expect(deck.getByRole('link', { name: /Daily bank/ })).toBeVisible()
+  const height = await stack.evaluate((element) => element.getBoundingClientRect().height)
+  await page.addStyleTag({
+    content:
+      '.wallet-stage .wallet-front, .wallet-deck .wallet-layer { animation-play-state: paused !important; }',
+  })
+  await indicator.evaluate((element) => {
+    element.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.propertyName === 'transform')
+        element.setAttribute('data-indicator-slid', 'true')
+    })
+  })
+
+  async function checkShuffle(direction: 'next' | 'previous', angleSign: number) {
+    await expect(stack).toHaveAttribute('data-shuffle', direction)
+    const crossing = await stack.evaluate((element) => {
+      const outgoing = element.querySelector('.wallet-departing')!
+      const incoming = element.querySelector('.wallet-slot > .wallet-front')!
+      const departure = outgoing.getAnimations()[0]!
+      const arrival = incoming.getAnimations()[0]!
+      if (!departure || !arrival) throw Error('Both cards must animate')
+      departure.currentTime = 168
+      arrival.currentTime = 168
+      const layers = Array.from(element.querySelectorAll('.wallet-layer'), (layer) => {
+        const movement = layer.getAnimations()[0]
+        if (!movement) throw Error('Every rear layer must animate')
+        movement.currentTime = 145
+        return new DOMMatrixReadOnly(getComputedStyle(layer).transform).m42
+      })
+      return {
+        outgoingX: new DOMMatrixReadOnly(getComputedStyle(outgoing).transform).m41,
+        incomingX: new DOMMatrixReadOnly(getComputedStyle(incoming).transform).m41,
+        layers,
+        height: element.getBoundingClientRect().height,
+      }
+    })
+    expect(crossing.outgoingX * angleSign).toBeGreaterThan(0)
+    expect(crossing.incomingX * angleSign).toBeLessThan(0)
+    expect(crossing.layers).toHaveLength(2)
+    expect(crossing.layers.every((offset) => Math.abs(offset) > 1)).toBe(true)
+    const shiftingLayer = direction === 'next' ? crossing.layers.at(-1)! : crossing.layers[0]!
+    expect(shiftingLayer * angleSign).toBeGreaterThan(0)
+    expect(crossing.height).toBe(height)
+  }
+
+  await next.focus()
+  await page.keyboard.press('Enter')
+  await expect(next).toBeFocused()
+  await expect(deck.getByRole('link', { name: /Holiday fund/ })).toBeAttached()
+  await checkShuffle('next', -1)
+  await expect(indicator).toHaveAttribute('data-indicator-slid', 'true')
+  await next.click()
+  await expect(deck.getByRole('link', { name: /Holiday fund/ })).toBeVisible()
+  await stack.locator('.wallet-departing').evaluate((el) => el.getAnimations()[0]!.finish())
+  await expect(deck.getByRole('link', { name: /Reserve wallet/ })).toBeVisible()
+  await checkShuffle('next', -1)
+  await stack.locator('.wallet-departing').evaluate((el) => el.getAnimations()[0]!.finish())
+  await expect(stack.locator('.wallet-departing')).toHaveCount(0)
+  await previous.click()
+  await checkShuffle('previous', 1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(stack.locator('.wallet-departing')).toHaveCount(0)
+  await expect(deck.getByRole('link', { name: /Holiday fund/ })).toBeVisible()
+  await expect(indicator).toHaveCSS('transition-duration', '0s')
+  await next.click()
+  await expect(deck.getByRole('link', { name: /Reserve wallet/ })).toBeVisible()
+  await expect(stack).not.toHaveAttribute('data-shuffle')
+  expect(await stack.evaluate((element) => element.getBoundingClientRect().height)).toBe(height)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('wallet swipes change selection without swallowing vertical scroll or subsequent taps', async ({
+  page,
+}) => {
+  const user = await confirmedUser()
+  const { bank } = await overviewFixture(user)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await login(page, user.account)
+  const deck = page.getByRole('region', { name: 'Your wallets' })
+  const stack = deck.locator('.wallet-deck')
+  const bankLink = deck.getByRole('link', { name: /Daily bank/ })
+  const holiday = deck.getByRole('link', { name: /Holiday fund/ })
+  await expect(bankLink).toBeVisible()
+  await expect(stack).toHaveCSS('touch-action', /pan-y/)
+
+  async function gesture(x: number, y: number, end: 'pointerup' | 'pointercancel' = 'pointerup') {
+    const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true }
+    await stack.dispatchEvent('pointerdown', { ...pointer, clientX: 180, clientY: 120 })
+    await stack.dispatchEvent(end, { ...pointer, clientX: x, clientY: y })
+  }
+
+  await gesture(80, 124)
+  await expect(holiday).toBeVisible()
+  await holiday.dispatchEvent('click', { detail: 1 })
+  await expect(page).toHaveURL(/\/home$/)
+  await gesture(110, 250)
+  await expect(holiday).toBeVisible()
+  await gesture(270, 120, 'pointercancel')
+  await expect(holiday).toBeVisible()
+  await gesture(275, 121)
+  await expect(bankLink).toBeVisible()
+  await gesture(183, 121)
+  await bankLink.dispatchEvent('click', { detail: 1 })
+  await expect(page).toHaveURL(new RegExp('/accounts/' + bank + '$'))
 })

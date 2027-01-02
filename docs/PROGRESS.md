@@ -1,5 +1,11 @@
 # Progress
 
+## Home wallet shuffle
+
+- The front wallet tucks behind the deck as the next wallet and the rear layers advance. Previous reverses the handoff and shifts the rear layers deeper. The selection pill slides between dots and rapid input queues the latest wallet while a shuffle finishes.
+- Horizontal touch swipes change wallets. Vertical scrolling, taps, keyboard controls, account links and amount masking remain available. The deck reserves space for its tallest wallet and reduced motion switches immediately.
+- The 127-case browser regression passed before the rear-layer refinement. After that refinement, all 21 focused Chromium, Firefox and WebKit checks passed, including Home snapshots. Native touch emulation, formatting, lint, type checking, 53 unit and integration tests, and the production build passed.
+
 ## Phase 7 · Budgets
 
 - Monthly and custom periods support category limits, in-app warnings, exact contributing lines and Home progress. Category scopes are snapshotted per period. Limit changes retain prior revisions, and **Add next period** carries a limit forward.
