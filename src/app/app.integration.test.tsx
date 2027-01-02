@@ -28,6 +28,12 @@ function open(path = '/') {
             wallets: vi.fn(),
             save: vi.fn(),
           }}
+          bills={{
+            list: vi.fn().mockResolvedValue(null),
+            detail: vi.fn(),
+            sync: vi.fn().mockResolvedValue(null),
+            save: vi.fn(),
+          }}
           overview={{
             report: vi.fn().mockResolvedValue({
               walletCount: 0,

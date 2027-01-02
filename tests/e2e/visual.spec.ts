@@ -284,6 +284,7 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Budgets', exact: true })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Savings', exact: true })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Bills and schedules' })).toBeVisible()
       await page.addStyleTag({
         content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
       })
@@ -450,5 +451,61 @@ test('savings goal and contribution form on phone, tablet and desktop', async ({
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
+  }
+})
+
+test('bill details keep the Stack controls aligned on phone, tablet and desktop', async ({
+  page,
+}) => {
+  test.setTimeout(65000)
+  const user = await confirmedUser()
+  const { bank, travel } = await activityFixture(user)
+  const scheduled = await user.client.rpc('bill_command', {
+    operation: crypto.randomUUID(),
+    request: {
+      action: 'create',
+      kind: 'expense',
+      category: 'subscription',
+      name: 'Public transit subscription',
+      amount: '85000',
+      walletId: bank,
+      labelId: travel,
+      anchor: '2025-01-31',
+      cadence: 'once',
+      step: 1,
+      weekdays: [],
+      auto: false,
+    },
+  })
+  expect(scheduled.error).toBeNull()
+  const id = z.uuid().parse(scheduled.data)
+  const detail = await user.client.rpc('bill_detail', { schedule_id: id })
+  const row = z.object({ rows: z.array(z.object({ id: z.uuid() })).min(1) }).parse(detail.data)
+    .rows[0]
+  if (!row) throw Error('Missing scheduled date')
+  await login(page, user.account)
+  await page.clock.setFixedTime(new Date('2027-01-02T02:00:00Z'))
+  for (const [width, height, colorScheme] of [
+    [390, 844, 'dark'],
+    [820, 1180, 'light'],
+    [1440, 900, 'dark'],
+    [320, 780, 'light'],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/bills/' + id + '/occurrences/' + row.id)
+    await expect(page.getByRole('heading', { name: 'Public transit subscription' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Record payment' })).toBeVisible()
+    await page.addStyleTag({
+      content: 'body { font-family: "Liberation Sans", Arial, sans-serif }',
+    })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    if (width !== 320)
+      await expect(page).toHaveScreenshot('bills-' + width + '-' + colorScheme + '.png', {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      })
   }
 })

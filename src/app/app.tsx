@@ -1,4 +1,5 @@
 import { lazy, useEffect, useRef } from 'react'
+import type { BillsStore } from '@/features/bills/store'
 import type { WalletStore } from '@/features/accounts/store'
 import type { LabelStore } from '@/features/classification/store'
 import type { ActivityStore } from '@/features/activity/store'
@@ -29,6 +30,9 @@ import { BudgetHome, useActiveBudgets } from '@/features/budgets/budget-progress
 
 import { SavingsHome, SavingsSettingsLink } from '@/features/savings/goal-progress'
 
+import { BillsHome, BillsSettingsLink, BillSync } from '@/features/bills/bill-reminders'
+
+const Bills = lazy(() => import('@/features/bills/bills'))
 const Goals = lazy(() => import('@/features/savings/goals'))
 const Accounts = lazy(() => import('@/features/accounts/accounts'))
 const Classification = lazy(() => import('@/features/classification/classification'))
@@ -81,6 +85,7 @@ export function App({
   overview,
   budgets,
   savings,
+  bills,
 }: {
   profile: Profile
   onSignOut: () => void
@@ -90,6 +95,7 @@ export function App({
   overview: OverviewStore
   budgets: BudgetStore
   savings: SavingsStore
+  bills: BillsStore
 }) {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
@@ -101,6 +107,7 @@ export function App({
   }, [pathname])
   return (
     <>
+      <BillSync owner={profile.user_id} store={bills} />
       <a
         href="#main"
         className="fixed top-3 left-3 z-40 -translate-y-32 rounded-control bg-card p-3 focus:translate-y-0"
@@ -143,7 +150,26 @@ export function App({
                   <OverviewHome profile={profile} store={overview} walletStore={wallets} />
                   <BudgetHome owner={profile.user_id} store={budgets} />
                   <SavingsHome owner={profile.user_id} store={savings} />
+                  <BillsHome owner={profile.user_id} store={bills} />
                 </>
+              }
+            />
+            <Route
+              path="/bills/*"
+              element={
+                <Bills owner={profile.user_id} store={bills} wallets={wallets} labels={labels} />
+              }
+            />
+            <Route
+              path="/recurring/*"
+              element={
+                <Bills
+                  series
+                  owner={profile.user_id}
+                  store={bills}
+                  wallets={wallets}
+                  labels={labels}
+                />
               }
             />
             <Route path="/goals/*" element={<Goals owner={profile.user_id} store={savings} />} />
@@ -208,6 +234,7 @@ export function App({
                     </div>
                     <BudgetSettingsLink owner={profile.user_id} store={budgets} />
                     <SavingsSettingsLink owner={profile.user_id} store={savings} />
+                    <BillsSettingsLink owner={profile.user_id} store={bills} />
                     <Button className="w-fit" variant="outline" onClick={onSignOut}>
                       <LogOut aria-hidden />
                       Sign out

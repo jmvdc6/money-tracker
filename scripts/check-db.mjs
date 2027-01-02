@@ -46,6 +46,10 @@ execFileSync(
     'supabase/tests/savings.sql',
     '-f',
     'supabase/checks/hosted-savings.sql',
+    '-f',
+    'supabase/tests/bills.sql',
+    '-f',
+    'supabase/checks/hosted-bills.sql',
   ],
   { stdio: 'inherit', env: { PATH: env.PATH, PGPASSWORD: decodeURIComponent(db.password) } },
 )

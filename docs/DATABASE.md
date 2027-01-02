@@ -28,7 +28,7 @@ The [wallet migration](../supabase/migrations/20261231010000_wallets.sql) adds f
 - `ledger.wallets` attaches metadata to an owner-qualified ledger account. Each owner has unique case-insensitive names, including archived names. A group is a label. Fixed kinds cover cash, bank, e-wallet, savings, credit card, time deposit and investment. Custom labels in `wallet_types` have a fixed asset or liability class.
 - `api.wallet_command` takes an operation UUID and JSON command. Its private non-login writer uses a fixed search path, scoped permissions and RLS. The command locks the operation, checks the owner's fingerprint in `wallet_receipts`, locks the wallet for changes and verifies its version. Successful retries return the same ID. A changed request with an existing key fails.
 - `api.wallet_list` and `api.wallet_history` return owner-only projections from signed postings. Nonzero opening entries offset opening equity. Zero openings appear in history without zero postings. Corrections target the end of the chosen local day and post the difference against adjustment equity. Later entries are preserved. Neither event touches income or expense. Credit card opening debt is entered as a positive magnitude and sent as a negative position.
-- Archiving requires a zero balance and no active `wallet_schedule_links`. Phase 9 will populate these links for active schedules under the same wallet lock. The inclusion flag is limited to eligible assets. The aggregate available balance comes in Phase 6.
+- Archiving requires a zero balance and no active `wallet_schedule_links`. Active schedules populate these links under the same wallet lock. The inclusion flag is limited to eligible assets. The aggregate available balance comes in Phase 6.
 - Run [wallet SQL tests](../supabase/tests/wallets.sql) in the local stack and the [read-only audit](../supabase/checks/hosted-wallets.sql) after an approved migration. Expect four protected wallet tables, three public invoker functions, two scoped definer functions, zero invalid archives and zero misclassified lines. On failure stop wallet commands, reconcile receipts and journal lines and use a reviewed forward repair. Never roll back a financial correction by editing postings.
 
 ## Phase 4 classification
@@ -83,6 +83,14 @@ Savings takes the Activity owner lock before ordered wallet row locks. It checks
 Wallet positions sum actual postings. Ordinary spending and account corrections can reduce backing below a wallet's reservations. Show that wallet-wide shortfall on affected goals. An active transfer-linked contribution blocks changing the transfer's amount, wallets, fee or date and blocks voiding it. Notes and tags remain editable. Once the contribution is fully released, the original transfer can follow the normal Activity workflow.
 
 The data API exposes four authenticated invoker functions. The private Savings role uses owner-scoped RLS, has no direct journal write grants, and can call only the existing guarded transfer command for postings. Release events and receipts are append-only.
+
+## Bills and schedules
+
+The private Bills tables store schedule state, effective-dated rules, occurrences, permanent links to Activity payments, and idempotency receipts. Occurrences are unique by owner, schedule and nominal date. Rescheduling changes the due date. Editing a rule closes its effective period and preserves past dates, prior payments and one-off exceptions.
+
+Foreground synchronization batches rule generation and opted-in posting under the Activity owner lock. It uses an indexed cursor to recover skipped periods without changing the original anchor. Active templates acquire the established ordered wallet locks before attaching archive guards. Pausing removes these guards and suppresses automatic processing until resume.
+
+Payments use the existing balanced Activity command or link an existing matching transaction. Active payment links are unique per occurrence under the owner lock. Voids return the occurrence to review, and restoration rejects a second live payment. Changes to linked monetary fields are blocked. The private Bills role has scoped RLS and no direct ledger write privileges. Home reminders display due dates and overdue items without affecting balances.
 
 ## Relationship map
 

@@ -58,6 +58,9 @@ test('budget tracks posted splits, warns, preserves revisions and drills into an
   await page.getByRole('link', { name: 'Edit limit' }).click()
   await page.getByLabel('Limit (PHP)').fill('60')
   await page.getByRole('button', { name: 'Save budget' }).click()
+  await expect(page.getByRole('heading', { name: 'Food limit', exact: true })).toBeVisible({
+    timeout: 15000,
+  })
   await expect(page.getByText('Over budget', { exact: true })).toBeVisible()
   await expect(page.getByText('₱15.00 over', { exact: true })).toBeVisible()
   await expect(page.getByText('Prior limit', { exact: true })).toBeVisible()

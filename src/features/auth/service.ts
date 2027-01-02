@@ -1,3 +1,4 @@
+import { billsStore } from '@/features/bills/store'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
 import { walletStore } from '@/features/accounts/store'
@@ -95,6 +96,7 @@ export function createIdentity(url: string, key: string) {
     overview: overviewStore(client),
     budgets: budgetStore(client),
     savings: savingsStore(client),
+    bills: billsStore(client),
     canReset: () => recovering,
     subscribe(notify: (user: string | null) => void) {
       let active = true

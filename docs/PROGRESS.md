@@ -1,5 +1,15 @@
 # Progress
 
+## Phase 9 · Recurrence and bills
+
+- Added bills, subscriptions and recurring expenses, income and transfers. Use one-time dates, custom intervals and selected weekdays. Home shows upcoming and overdue dates. Schedule details support payment matching, skip and reopen, one-off date changes, pause, resume and end.
+- Calendar tests verified that month-end and leap-year dates keep the original anchor. Missed dates catch up in bounded batches on foreground, reconnect or an explicit refresh. Manual review is the default. Opt-in posting uses the ordinary Activity command. Switching back to manual review also stops automatic posting of older unpaid dates.
+- SQL and API tests verified that retries and concurrent calls cannot duplicate a live payment, a matching transaction adds no ledger entry, a void returns the occurrence to review, and restoring a replaced payment is rejected. Existing wallet archive guards, signed balances, spending and cash totals, and anonymous and cross-owner denial were verified.
+- The isolated build and synthetic restore preserved the original posted expense, Savings balance, budget results and the matched bill payment. The previous-schema upgrade preserved existing wallet, Activity, label, budget and Savings records.
+- Reviewed [phone dark](../tests/e2e/visual.spec.ts-snapshots/bills-390-dark-chromium-linux.png), [tablet light](../tests/e2e/visual.spec.ts-snapshots/bills-820-light-chromium-linux.png) and [desktop dark](../tests/e2e/visual.spec.ts-snapshots/bills-1440-dark-chromium-linux.png). Checked the layout down to 320 px with the existing Stack tokens and controls.
+- The frozen install, dependency audit, formatting, lint, type checking, 60 unit and integration tests, and both production build modes passed. The full Chromium, Firefox and WebKit run covered all 147 cases. One WebKit budget case passed on retry after the limit update exceeded its assertion deadline. That test now waits for the saved revision to load. All 18 focused Bills and Budgets browser cases passed on the final schema.
+- The explicit-target dry run on the dedicated Money Tracker Free project lists only `20270102060000_bills.sql`. The frontend works with the current hosted schema while the Bills migration awaits approval. Phase 10 requires separate approval.
+
 ## Phase 8 · Savings
 
 - Added goals with an optional target date and preferred asset wallet, progress on Home, and a contribution history with releases. Stack surfaces, the dock and the Home wallet shuffle are preserved.
@@ -10,7 +20,7 @@
 - Applied only the approved `20270102050000_savings.sql` on 2 January 2027 to the dedicated `money-tracker-dev` Free project. Before migration, a fresh encrypted archive of the application schemas, Auth and migration history restored to memory-backed PostgreSQL with network access disabled. All 23 financial and identity fingerprints matched the restore and the hosted database immediately before and after migration, including wallet balances, journal records, Activity and budgets. The archive is stored on the trusted device, with its passphrase in Keychain.
 - Read-only hosted checks confirmed eight approved migration versions, three private Savings tables, seven owner policies on those tables, four authenticated RPCs, both protection triggers and zero direct financial write grants for the Savings role. Owner-scoped Savings and Home results reconciled with the ledger. An unrelated identity received no owner data and the public API denied anonymous Savings access. The Savings tables were empty after migration. The earlier identity, wallet, classification, Activity, overview and budget audits also passed.
 - The fresh local rebuild, SQL regression, generated types, production build and all 27 targeted browser cases passed in Chromium, Firefox and WebKit. Synthetic tests covered earmarks, releases, single-posting transfers, progress, shortfalls, concurrent reservations, privacy and existing wallet animations.
-- The [live Pages app](https://money-tracker-euy.pages.dev) served the Savings bundle, protected routes reached sign-in on phone and desktop, the Auth callback retained its no-store header and the frontend pointed to the dedicated backend. Phase 9 awaits separate approval.
+- The [live Pages app](https://money-tracker-euy.pages.dev) served the Savings bundle, protected routes reached sign-in on phone and desktop, the Auth callback retained its no-store header and the frontend pointed to the dedicated backend.
 
 ## Home wallet shuffle
 

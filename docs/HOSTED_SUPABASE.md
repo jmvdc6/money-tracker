@@ -67,3 +67,9 @@ On the verified `money-tracker-dev` reference, the dry run must list only `20270
 Run the [read-only Savings audit](../supabase/checks/hosted-savings.sql) on the same project. It checks the three private tables, four authenticated functions, effective role grants, contribution and release consistency, and active links to posted transfers. Keep [synthetic Savings tests](../supabase/tests/savings.sql) on the disposable local stack. If verification fails, keep the compatible frontend available and investigate a forward database repair before changing hosted data again.
 
 The approved Savings migration was applied and verified on 2 January 2027. See the [rollout record](PROGRESS.md#phase-8--savings).
+
+## Verify the Bills migration
+
+The explicit-target dry run on `money-tracker-dev` must list only `20270102060000_bills.sql`. Obtain approval before applying it. Verify a fresh encrypted backup in isolation and compare existing Auth, ledger, wallets, budgets and Savings before and after migration.
+
+Use the [read-only Bills audit](../supabase/checks/hosted-bills.sql) to check private tables, RPC grants, wallet archive guards and live payment links. Keep [calendar and payment fixtures](../supabase/tests/bills.sql) on the disposable local stack. The frontend hides Bills until its RPCs are available. If verification fails, retain a compatible static frontend and investigate a forward repair before changing the database again.

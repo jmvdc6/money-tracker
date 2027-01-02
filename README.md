@@ -47,6 +47,14 @@ Open **Settings → Savings** to add a target with an optional date and preferre
 
 Savings reserves existing assets. Spending can leave a wallet short of funds for its reservations. Savings shows that shortfall and checks unreserved funds before accepting a new contribution. Savings is available on the verified Money Tracker Free project.
 
+### Plan recurring bills and transactions
+
+Open **Settings → Bills and schedules**. Add a bill, subscription or recurring expense, income or transfer. Choose a one-time date or a daily, weekly, monthly or yearly interval. Weekly rules accept selected weekdays. Month-end and leap-day rules keep their original day for later dates.
+
+Home shows overdue items and dates due in the next 30 days. Use **Check due bills** to load more missed dates when prompted. Open an occurrence to record a payment, match an existing transaction, skip it or move just that date. Pause a schedule to stop reminders and automatic posting. Resume to catch up. End a schedule to preserve payment history and cancel its future unpaid dates.
+
+Payments use the existing ledger. Manual review is the default. If you enable automatic posting, Money Tracker records due transactions when you open or refocus the app, including missed dates. Possible existing payments and voided payments go to review. Savings and the other existing modules work with the current hosted database while the Bills migration awaits approval.
+
 ## Local setup
 
 Use **Node 22.24.0** with bundled Corepack and **pnpm 11.29.1**. Run the app and local Supabase services together on Ubuntu 24.04 with `psql` installed (`postgresql-client`), or use a [supported local runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes). The native backend requires macOS 14+ on Apple silicon. On this Mac running 13.2.1, use a Linux VM with its own browser or a compatible Docker engine. The frontend checks alone work on this Mac.

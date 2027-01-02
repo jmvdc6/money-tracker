@@ -36,6 +36,13 @@ export type Database = {
       activity_command: { Args: { operation: string; request: Json }; Returns: string }
       activity_detail: { Args: { activity_id: string }; Returns: Json }
       activity_list: { Args: { filters: Json }; Returns: Json }
+      bill_command: { Args: { operation: string; request: Json }; Returns: string }
+      bill_detail: {
+        Args: { occurrence_id?: string; page_no?: number; schedule_id: string }
+        Returns: Json
+      }
+      bill_list: { Args: { page_no: number; view_name: string }; Returns: Json }
+      bill_sync: { Args: Record<PropertyKey, never>; Returns: Json }
       budget_command: { Args: { operation: string; request: Json }; Returns: string }
       budget_detail: { Args: { budget_id: string; page_no: number }; Returns: Json }
       budget_list: { Args: { page_no: number; period_status: string }; Returns: Json }
@@ -269,6 +276,209 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'activity'
             referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      bill_occurrences: {
+        Row: {
+          due_on: string
+          id: string
+          needs_review: boolean
+          nominal_on: string
+          rescheduled: boolean
+          schedule_id: string
+          state: string
+          template: NonNullable<Json>
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          due_on: string
+          id?: string
+          needs_review?: boolean
+          nominal_on: string
+          rescheduled?: boolean
+          schedule_id: string
+          state?: string
+          template: NonNullable<Json>
+          user_id: string
+          version?: number
+        }
+        Update: {
+          due_on?: string
+          id?: string
+          needs_review?: boolean
+          nominal_on?: string
+          rescheduled?: boolean
+          schedule_id?: string
+          state?: string
+          template?: NonNullable<Json>
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bill_occurrences_user_id_schedule_id_fkey'
+            columns: ['user_id', 'schedule_id']
+            isOneToOne: false
+            referencedRelation: 'bill_schedules'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      bill_payments: {
+        Row: {
+          activity_id: string
+          occurrence_id: string
+          recorded_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          occurrence_id: string
+          recorded_at?: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          occurrence_id?: string
+          recorded_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bill_payments_user_id_activity_id_fkey'
+            columns: ['user_id', 'activity_id']
+            isOneToOne: true
+            referencedRelation: 'activity'
+            referencedColumns: ['user_id', 'id']
+          },
+          {
+            foreignKeyName: 'bill_payments_user_id_occurrence_id_fkey'
+            columns: ['user_id', 'occurrence_id']
+            isOneToOne: false
+            referencedRelation: 'bill_occurrences'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      bill_receipts: {
+        Row: {
+          fingerprint: string
+          operation_id: string
+          schedule_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          operation_id: string
+          schedule_id: string
+          user_id: string
+        }
+        Update: {
+          fingerprint?: string
+          operation_id?: string
+          schedule_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bill_receipts_user_id_schedule_id_fkey'
+            columns: ['user_id', 'schedule_id']
+            isOneToOne: false
+            referencedRelation: 'bill_schedules'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      bill_rules: {
+        Row: {
+          anchor: string
+          cadence: string
+          effective_on: string
+          ends_before: string | null
+          finish: string | null
+          next_from: string
+          revision: number
+          schedule_id: string
+          step: number
+          template: NonNullable<Json>
+          user_id: string
+          weekdays: number[]
+          bill_rule_due: string | null
+        }
+        ComputedFields: 'bill_rule_due'
+        Insert: {
+          anchor: string
+          cadence: string
+          effective_on: string
+          ends_before?: string | null
+          finish?: string | null
+          next_from: string
+          revision: number
+          schedule_id: string
+          step: number
+          template: NonNullable<Json>
+          user_id: string
+          weekdays: number[]
+        }
+        Update: {
+          anchor?: string
+          cadence?: string
+          effective_on?: string
+          ends_before?: string | null
+          finish?: string | null
+          next_from?: string
+          revision?: number
+          schedule_id?: string
+          step?: number
+          template?: NonNullable<Json>
+          user_id?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bill_rules_user_id_schedule_id_fkey'
+            columns: ['user_id', 'schedule_id']
+            isOneToOne: false
+            referencedRelation: 'bill_schedules'
+            referencedColumns: ['user_id', 'id']
+          },
+        ]
+      }
+      bill_schedules: {
+        Row: {
+          id: string
+          revision: number
+          state: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          revision?: number
+          state?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          id?: string
+          revision?: number
+          state?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bill_schedules_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['user_id']
           },
         ]
       }
@@ -1045,6 +1255,76 @@ export type Database = {
       activity_detail: { Args: { activity_id: string }; Returns: Json }
       activity_event_summary: { Args: { event_id: string; owner_id: string }; Returns: Json }
       activity_list: { Args: { filters: Json }; Returns: Json }
+      bill_candidates: {
+        Args: { near_day: string; owner_id: string; template: Json; window_end?: string }
+        Returns: {
+          day: string
+          id: string
+          note: string
+        }[]
+      }
+      bill_command: { Args: { operation: string; request: Json }; Returns: string }
+      bill_dates: {
+        Args: {
+          anchor: string
+          cadence: string
+          from_day: string
+          page_size: number
+          step: number
+          until_day: string
+          weekdays: number[]
+        }
+        Returns: string[]
+      }
+      bill_day: { Args: { value: string }; Returns: string }
+      bill_detail: {
+        Args: { occurrence_id?: string; page_no?: number; schedule_id: string }
+        Returns: Json
+      }
+      bill_history: {
+        Args: { occurrence_id: string; owner_id: string }
+        Returns: {
+          day: string
+          id: string
+          voided: boolean
+        }[]
+      }
+      bill_list: { Args: { page_no: number; view_name: string }; Returns: Json }
+      bill_matches: { Args: { payload: Json; template: Json }; Returns: boolean }
+      bill_occurrence_read: {
+        Args: {
+          as_of: string
+          o: Omit<
+            Database['ledger']['Tables']['bill_occurrences']['Row'],
+            Database['ledger']['Tables']['bill_occurrences']['ComputedFields']
+          >
+        }
+        Returns: Json
+      }
+      bill_rule_due: {
+        Args: {
+          rule: Omit<
+            Database['ledger']['Tables']['bill_rules']['Row'],
+            Database['ledger']['Tables']['bill_rules']['ComputedFields']
+          >
+        }
+        Returns: string
+      }
+      bill_schedule_read: {
+        Args: {
+          as_of: string
+          r: Omit<
+            Database['ledger']['Tables']['bill_rules']['Row'],
+            Database['ledger']['Tables']['bill_rules']['ComputedFields']
+          >
+          s: Omit<
+            Database['ledger']['Tables']['bill_schedules']['Row'],
+            Database['ledger']['Tables']['bill_schedules']['ComputedFields']
+          >
+        }
+        Returns: Json
+      }
+      bill_sync: { Args: Record<PropertyKey, never>; Returns: Json }
       budget_command: { Args: { operation: string; request: Json }; Returns: string }
       budget_detail: { Args: { budget_id: string; page_no: number }; Returns: Json }
       budget_lines: {
@@ -1086,6 +1366,16 @@ export type Database = {
       list_labels: { Args: Record<PropertyKey, never>; Returns: Json }
       lock_activity_wallets: { Args: { wallet_ids: string[] }; Returns: undefined }
       lock_labels: { Args: { owner_id: string }; Returns: undefined }
+      materialize_bills: {
+        Args: {
+          horizon: string
+          rule: Omit<
+            Database['ledger']['Tables']['bill_rules']['Row'],
+            Database['ledger']['Tables']['bill_rules']['ComputedFields']
+          >
+        }
+        Returns: undefined
+      }
       overview: { Args: { month_start: string }; Returns: Json }
       overview_cash: {
         Args: { from_day: string; owner_id: string; until_day: string }
@@ -1141,6 +1431,16 @@ export type Database = {
         }[]
       }
       personal_export: { Args: Record<PropertyKey, never>; Returns: Json }
+      post_bill: {
+        Args: {
+          occurrence: Omit<
+            Database['ledger']['Tables']['bill_occurrences']['Row'],
+            Database['ledger']['Tables']['bill_occurrences']['ComputedFields']
+          >
+          paid_on: string
+        }
+        Returns: string
+      }
       savings_command: { Args: { operation: string; request: Json }; Returns: string }
       savings_detail: {
         Args: { contribution_id?: string; goal_id: string; page_no: number }
@@ -1176,6 +1476,27 @@ export type Database = {
         Returns: Json
       }
       savings_wallets: { Args: Record<PropertyKey, never>; Returns: Json }
+      unposted_autobills: {
+        Args: { owner_id: string; through_day: string }
+        Returns: {
+          due_on: string
+          id: string
+          needs_review: boolean
+          nominal_on: string
+          rescheduled: boolean
+          schedule_id: string
+          state: string
+          template: NonNullable<Json>
+          user_id: string
+          version: number
+        }[]
+        SetofOptions: {
+          from: '*'
+          to: 'bill_occurrences'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       wallet_command: { Args: { operation: string; request: Json }; Returns: string }
       wallet_owner: { Args: Record<PropertyKey, never>; Returns: string }
       wallet_read: { Args: { wallet_id: string }; Returns: Json }

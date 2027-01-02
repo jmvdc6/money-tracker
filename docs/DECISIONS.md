@@ -1,5 +1,11 @@
 # Decisions
 
+## Phase 9 · Recurrence and bills
+
+- Generate dates from the original Manila calendar anchor. Keep nominal dates stable through one-off reschedules. Preserve earlier rules and settled occurrences when a future rule changes.
+- Keep catch-up bounded and driven by foreground use. Send upcoming reminders within the app. Manual review is the default and automatic posting uses the same guarded Activity command.
+- Serialize matching and posting on the Activity owner lock. Retain links to voided payments and reopen those dates for review. Block a second live payment, including restoration of a replaced payment.
+
 ## Phase 8 · Savings
 
 - Treat a goal as a claim on an existing wallet balance. A reservation and its releases are append-only events. A move and earmark uses one existing transfer and records the reservation atomically. Store money once in the ledger.
